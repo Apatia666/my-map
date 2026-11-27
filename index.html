@@ -112,7 +112,7 @@
 
         #map-image {
             position: absolute;
-            top: 0;
+            top: 50%;
             left: 0;
             transform-origin: 0 0;
             background-image: url('map.jpg');
@@ -120,9 +120,9 @@
             background-repoat: no-repoat;
             background-position: center;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            height: 100%;
             pointer-events: none;
-        }
+        transform: translateY(-50%);}
 
         /* --- ХОЛСТ ДЛЯ РИСОВАНИЯ --- */
         #drawing-canvas {
