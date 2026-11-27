@@ -16,7 +16,6 @@
             --border-color: rgba(255, 255, 255, 0.1);
         }
 
-        /* Темы профиля */
         body.theme-blue { --accent-color: #3b82f6; }
         body.theme-green { --accent-color: #10b981; }
         body.theme-red { --accent-color: #ef4444; }
@@ -31,7 +30,29 @@
             user-select: none;
         }
 
-        /* --- ГЛАВНЫЙ ЭКРАН (МЕНЮ) --- */
+        /* --- ЭКРАНЫ --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 40; display: none;
+            flex-direction: column;
+        }
+        .screen.active { display: flex; }
+        
+        .screen-header {
+            display: flex; align-items: center; padding: 15px; gap: 15px;
+            background: var(--panel-bg); border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            width: 45px; height: 45px; border-radius: 50%; font-size: 20px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s; hover-sound;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+        .screen-title { font-size: 20px; font-weight: 800; margin: 0; }
+
+        /* --- ГЛАВНОЕ МЕНЮ --- */
         #main-menu {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             overflow-y: auto; padding: 20px; box-sizing: border-box;
@@ -39,77 +60,49 @@
             padding-bottom: 100px;
         }
 
-        /* Шапка профиля (цвет меняется через тему) */
         .profile-header {
             display: flex; align-items: center; justify-content: space-between;
             background: var(--accent-color); padding: 12px 20px; border-radius: 20px;
             margin-bottom: 10px; cursor: pointer; transition: 0.3s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); hover-sound;
         }
-        .profile-header:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+        .profile-header:hover { transform: translateY(-2px); box-shadow: 0 0 20px var(--accent-color); }
         
         .profile-info { display: flex; align-items: center; gap: 12px; }
         .avatar {
             width: 45px; height: 45px; border-radius: 50%;
-            background: #fff url('https://i.pravatar.cc/100?img=11') center/cover;
+            background: #fff center/cover;
             border: 2px solid rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
         }
         .nickname { font-weight: 800; font-size: 18px; }
         .tag { font-size: 12px; color: rgba(255,255,255,0.7); }
-        .stats { display: flex; gap: 15px; font-weight: 800; font-size: 18px; }
+        .stats { display: flex; gap: 5px; font-weight: 800; font-size: 18px; align-items: center; }
         
-        /* Карточки меню */
+        /* Карточки */
         .menu-card {
             border-radius: 20px; padding: 20px; position: relative;
             cursor: pointer; overflow: hidden; transition: all 0.3s ease;
             min-height: 90px; display: flex; flex-direction: column; justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); hover-sound;
         }
-        /* Свечение при наведении на карточку */
         .menu-card:hover { 
-            transform: translateY(-3px) scale(1.01); 
-            box-shadow: 0 0 20px rgba(255,255,255,0.2); 
+            transform: translateY(-3px) scale(1.02); 
+            box-shadow: 0 0 25px rgba(255,255,255,0.4); /* Яркое свечение */
         }
         
         .card-title { font-size: 22px; font-weight: 800; margin: 0 0 5px 0; text-transform: uppercase; font-style: italic; z-index: 2; }
-        .card-badge {
-            display: inline-block; padding: 4px 12px; border-radius: 20px;
-            font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3);
-            width: fit-content; z-index: 2;
-        }
-        .card-icon {
-            position: absolute; right: 15px; top: 50%; transform: translateY(-50%) scale(1.5);
-            font-size: 40px; opacity: 0.9; z-index: 3; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
-        }
+        .card-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3); width: fit-content; z-index: 2; }
+        .card-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%) scale(1.5); font-size: 40px; opacity: 0.9; z-index: 3; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
 
-        /* ФОНОВЫЕ УЗОРЫ (как на скрине) */
         .card-purple { background: linear-gradient(135deg, #6d28d9, #a78bfa); }
-        .card-purple::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,20 Q30,10 50,20 T90,20 M20,50 Q40,30 60,50 T90,50 M10,80 Q30,60 50,80 T90,80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
-            background-size: 150px; opacity: 0.5; z-index: 1;
-        }
-
+        .card-purple::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,20 Q30,10 50,20 T90,20 M20,50 Q40,30 60,50 T90,50 M10,80 Q30,60 50,80 T90,80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>'); background-size: 150px; opacity: 0.5; z-index: 1; }
         .card-blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
-        .card-blue::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: radial-gradient(circle, rgba(255,255,255,0.15) 2px, transparent 2px);
-            background-size: 30px 30px; z-index: 1;
-        }
-
+        .card-blue::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: radial-gradient(circle, rgba(255,255,255,0.15) 2px, transparent 2px); background-size: 30px 30px; z-index: 1; }
         .card-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
-        .card-red::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,90 L30,50 L50,70 L70,30 L90,60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="6" stroke-linecap="round"/></svg>');
-            background-size: 120px; z-index: 1;
-        }
-
+        .card-red::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,90 L30,50 L50,70 L70,30 L90,60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="6" stroke-linecap="round"/></svg>'); background-size: 120px; z-index: 1; }
         .card-gold { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; }
-        .card-gold::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="50" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">₽</text><text x="60" y="80" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">$</text></svg>');
-            background-size: 100px; z-index: 1;
-        }
+        .card-gold::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="50" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">₽</text><text x="60" y="80" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">$</text></svg>'); background-size: 100px; z-index: 1; }
         .card-gold .card-badge { background: rgba(0,0,0,0.5); color: #fff; }
 
         /* --- НИЖНЯЯ ПАНЕЛЬ --- */
@@ -123,67 +116,119 @@
         .nav-item {
             display: flex; flex-direction: column; align-items: center; gap: 5px;
             color: #888; font-size: 11px; font-weight: 600; cursor: pointer;
-            transition: 0.2s; padding: 5px 15px; border-radius: 15px;
+            transition: 0.2s; padding: 5px 15px; border-radius: 15px; hover-sound;
         }
-        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; box-shadow: 0 0 10px rgba(255,255,255,0.1); }
         .nav-item.active { color: var(--accent-color); }
         .nav-item span { font-size: 22px; }
 
-        /* --- ЭКРАНЫ ПРИЛОЖЕНИЯ --- */
-        .screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-color); z-index: 40; display: none;
-            flex-direction: column;
+        /* --- ПРОФИЛЬ --- */
+        #profile-screen {
+            background: #111;
+            overflow-y: auto;
         }
-        .screen.active { display: flex; }
+        .profile-cover {
+            height: 200px; background: var(--accent-color); position: relative;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 80px; /* Эмодзи фон */
+        }
+        .profile-avatar-large {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: #fff; border: 4px solid var(--bg-color);
+            position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; justify-content: center; font-size: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .profile-content {
+            margin-top: 60px; padding: 20px; text-align: center;
+        }
+        .profile-content h2 { margin: 0 0 5px 0; font-size: 24px; }
+        .profile-balance {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 15px; padding: 15px; margin: 20px 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .profile-balance h3 { margin: 0; font-size: 16px; color: #aaa; }
+        .profile-balance p { margin: 0; font-size: 24px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 5px; }
         
-        .screen-header {
-            display: flex; align-items: center; padding: 15px; gap: 15px;
-            background: var(--panel-bg); border-bottom: 1px solid var(--border-color);
+        .nft-list { text-align: left; margin-top: 20px; }
+        .nft-list h3 { font-size: 16px; color: #aaa; margin-bottom: 10px; }
+        .nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .nft-item {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px;
         }
-        .back-btn {
-            background: rgba(255,255,255,0.1); border: none; color: white;
-            width: 45px; height: 45px; border-radius: 50%; font-size: 20px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: 0.2s;
-        }
-        .back-btn:hover { background: rgba(255,255,255,0.2); }
-        .screen-title { font-size: 20px; font-weight: 800; margin: 0; }
+        .nft-item img { width: 40px; height: 40px; border-radius: 8px; object-fit: contain; background: rgba(0,0,0,0.3); }
+        .nft-item span { font-weight: 700; font-size: 14px; }
 
-        /* Карта */
-        #map-container {
-            flex-grow: 1; overflow: hidden; display: flex; 
-            align-items: center; justify-content: center; touch-action: none;
-        }
-        #map-image {
-            max-width: 100%; max-height: 100%; object-fit: contain;
-            pointer-events: none; transform-origin: center center;
-        }
-
-        /* Магазин */
+        /* --- НАСТРОЙКИ --- */
         .content-area { padding: 20px; overflow-y: auto; flex-grow: 1; }
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap; gap: 10px;
+        }
+        .setting-row h4 { margin: 0 0 5px 0; font-size: 16px; }
+        .setting-row p { margin: 0; font-size: 12px; color: #888; }
+        
+        .theme-btns { display: flex; gap: 10px; }
+        .theme-btn { width: 30px; height: 30px; border-radius: 50%; border: 2px solid white; cursor: pointer; transition: 0.2s; }
+        .theme-btn:hover { transform: scale(1.2); box-shadow: 0 0 10px white; }
+
+        .emoji-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .emoji-opt { font-size: 24px; cursor: pointer; transition: 0.2s; padding: 5px; border-radius: 8px; background: rgba(255,255,255,0.1); }
+        .emoji-opt:hover { background: var(--accent-color); transform: scale(1.1); }
+
+        .input-field {
+            width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box;
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
+            color: white; border-radius: 8px; font-family: 'Montserrat'; font-size: 16px;
+            outline: none; transition: 0.2s; hover-sound;
+        }
+        .input-field:focus { border-color: var(--accent-color); box-shadow: 0 0 10px rgba(59,130,246,0.3); }
+        .action-btn {
+            width: 100%; padding: 12px; background: var(--accent-color); color: white;
+            border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px;
+            transition: 0.2s; margin-bottom: 10px; hover-sound;
+        }
+        .action-btn:hover { background: var(--accent-hover); box-shadow: 0 0 15px var(--accent-color); }
+
+        /* --- МАГАЗИН --- */
         .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .shop-item {
             background: var(--panel-bg); border: 1px solid var(--border-color);
             border-radius: 16px; padding: 15px; text-align: center;
             display: flex; flex-direction: column; justify-content: space-between;
-            transition: all 0.3s ease;
+            transition: all 0.3s ease; hover-sound;
         }
-        /* Свечение при наведении на товар */
-        .shop-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-            border-color: var(--accent-color);
-        }
+        .shop-item:hover { transform: translateY(-5px); box-shadow: 0 0 20px rgba(59, 130, 246, 0.6); border-color: var(--accent-color); }
         .shop-item h4 { margin: 10px 0 5px 0; font-size: 15px; font-weight: 700; }
         .shop-item p { margin: 0 0 15px 0; color: var(--gold); font-weight: 700; font-size: 14px; }
         .shop-item button {
             background: var(--accent-color); color: white; border: none; padding: 10px;
-            border-radius: 8px; width: 100%; cursor: pointer; font-weight: 700;
-            font-family: 'Montserrat'; transition: 0.2s;
+            border-radius: 8px; width: 100%; cursor: pointer; font-weight: 700; transition: 0.2s;
         }
         .shop-item button:hover { background: var(--accent-hover); box-shadow: 0 0 10px var(--accent-color); }
         .shop-item button:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
+
+        /* --- РЕЙТИНГИ --- */
+        .rating-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
+        .rating-tab {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            padding: 8px 15px; border-radius: 20px; cursor: pointer; white-space: nowrap;
+            font-weight: 600; transition: 0.2s; hover-sound;
+        }
+        .rating-tab:hover { background: rgba(255,255,255,0.1); }
+        .rating-tab.active { background: var(--accent-color); border-color: var(--accent-color); }
+        .rating-item {
+            display: flex; justify-content: space-between; padding: 12px 15px;
+            background: var(--panel-bg); border-radius: 10px; margin-bottom: 8px;
+            border: 1px solid transparent; transition: 0.2s; hover-sound;
+        }
+        .rating-item:hover { border-color: var(--accent-color); transform: translateX(5px); }
+        .rating-item .rank { font-weight: 800; color: var(--gold); width: 30px; }
+        .rating-item .name { flex-grow: 1; font-weight: 600; }
+        .rating-item .value { font-weight: 800; }
 
         /* Модалка */
         .modal {
@@ -195,124 +240,169 @@
             flex-direction: column; transition: 0.2s;
         }
         .modal.show { display: flex; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        .input-field {
-            width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box;
-            background: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
-            color: white; border-radius: 8px; font-family: 'Montserrat'; font-size: 16px;
-            outline: none; transition: 0.2s;
-        }
-        .input-field:focus { border-color: var(--accent-color); box-shadow: 0 0 10px rgba(59,130,246,0.3); }
-        .action-btn {
-            width: 100%; padding: 12px; background: var(--accent-color); color: white;
-            border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px;
-            transition: 0.2s; margin-bottom: 10px;
-        }
-        .action-btn:hover { background: var(--accent-hover); box-shadow: 0 0 10px var(--accent-color); }
-
-        /* Настройки */
-        .setting-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 0; border-bottom: 1px solid var(--border-color);
-        }
-        .theme-btns { display: flex; gap: 10px; }
-        .theme-btn {
-            width: 30px; height: 30px; border-radius: 50%; border: 2px solid white;
-            cursor: pointer; transition: 0.2s;
-        }
-        .theme-btn:hover { transform: scale(1.2); }
     </style>
 </head>
 <body class="theme-blue">
 
     <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="main-menu">
-        <div class="profile-header" onclick="openLoginModal()">
+        <div class="profile-header hover-sound" onclick="openScreen('profile-screen')">
             <div class="profile-info">
-                <div class="avatar" id="avatar-display"></div>
+                <div class="avatar" id="ui-avatar">👤</div>
                 <div>
                     <div class="nickname" id="ui-nickname">Гость</div>
                     <div class="tag" id="ui-tag">@нажми_чтобы_войти</div>
                 </div>
             </div>
             <div class="stats">
-                <div class="stat-item"><span class="stat-icon">🪙</span><span id="ui-xp">0</span></div>
+                <div class="stat-item">🪙 <span id="ui-xp">0</span></div>
             </div>
         </div>
 
-        <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
-            <h2 class="card-title">НФТ СТРАН</h2>
-            <span class="card-badge">ПОПУЛЯРНОЕ</span>
+        <div class="menu-card card-purple hover-sound" onclick="openScreen('shop-screen')">
+            <h2 class="card-title" data-lang="nft_title">НФТ СТРАН</h2>
+            <span class="card-badge" data-lang="popular">ПОПУЛЯРНОЕ</span>
             <div class="card-icon">🗺️</div>
         </div>
 
-        <div class="menu-card card-blue" onclick="openScreen('map-screen')">
-            <h2 class="card-title">КАРТА МИРА</h2>
-            <span class="card-badge">ИССЛЕДОВАТЬ</span>
+        <div class="menu-card card-blue hover-sound" onclick="openScreen('map-screen')">
+            <h2 class="card-title" data-lang="map_title">КАРТА МИРА</h2>
+            <span class="card-badge" data-lang="explore">ИССЛЕДОВАТЬ</span>
             <div class="card-icon">🌍</div>
         </div>
 
-        <div class="menu-card card-red" onclick="openScreen('rating-screen')">
-            <h2 class="card-title">РЕЙТИНГИ</h2>
-            <span class="card-badge">ТОП ИГРОКОВ</span>
+        <div class="menu-card card-red hover-sound" onclick="openScreen('rating-screen')">
+            <h2 class="card-title" data-lang="rating_title">РЕЙТИНГИ</h2>
+            <span class="card-badge" data-lang="top_players">ТОП ИГРОКОВ</span>
             <div class="card-icon">🏆</div>
         </div>
 
-        <div class="menu-card card-gold">
-            <h2 class="card-title">МАГАЗИН</h2>
-            <span class="card-badge">СКОРО</span>
+        <div class="menu-card card-gold hover-sound">
+            <h2 class="card-title" data-lang="shop_title">МАГАЗИН</h2>
+            <span class="card-badge" data-lang="soon">СКОРО</span>
             <div class="card-icon">🛒</div>
         </div>
     </div>
 
     <!-- НИЖНЯЯ ПАНЕЛЬ -->
     <div class="bottom-nav">
-        <div class="nav-item active">
-            <span>🏠</span> Главная
+        <div class="nav-item active hover-sound" onclick="closeAllScreens()">
+            <span>🏠</span> <span data-lang="home">Главная</span>
         </div>
-        <div class="nav-item" onclick="openLoginModal()">
-            <span>👤</span> Профиль
+        <div class="nav-item hover-sound" onclick="openScreen('profile-screen')">
+            <span>👤</span> <span data-lang="profile">Профиль</span>
         </div>
-        <div class="nav-item" onclick="openScreen('settings-screen')">
-            <span>⚙️</span> Настройки
+        <div class="nav-item hover-sound" onclick="openScreen('settings-screen')">
+            <span>⚙️</span> <span data-lang="settings">Настройки</span>
+        </div>
+    </div>
+
+    <!-- ЭКРАН: ПРОФИЛЬ -->
+    <div id="profile-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn hover-sound" onclick="closeScreen('profile-screen')">←</button>
+            <h2 class="screen-title" data-lang="profile">Профиль</h2>
+        </div>
+        <div style="flex-grow: 1; overflow-y: auto;">
+            <div class="profile-cover" id="profile-bg">🌌</div>
+            <div class="profile-avatar-large" id="profile-avatar">👤</div>
+            
+            <div class="profile-content">
+                <h2 id="profile-name">Гость</h2>
+                
+                <div class="profile-balance">
+                    <h3 data-lang="my_balance">Мой баланс</h3>
+                    <p>🪙 <span id="profile-xp">0</span></p>
+                </div>
+
+                <div id="login-prompt">
+                    <p style="color: #aaa; font-size: 12px; margin-bottom: 10px;">Введи ник, чтобы играть</p>
+                    <input type="text" id="login-nick-input" class="input-field" placeholder="Твой ник">
+                    <button class="action-btn" onclick="loginUser()" data-lang="login">Войти</button>
+                </div>
+
+                <div id="logged-actions" style="display: none; margin-top: 15px;">
+                    <input type="text" id="promo-input" class="input-field" placeholder="Промокод (START-100)">
+                    <button class="action-btn" onclick="redeemPromo()" data-lang="activate">Активировать</button>
+                </div>
+
+                <div class="nft-list">
+                    <h3 data-lang="my_nfts">Мои НФТ Страны:</h3>
+                    <div class="nft-grid" id="profile-nft-container">
+                        <p style="color: #666; font-size: 12px; grid-column: span 2;">Пока пусто</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- ЭКРАН: НАСТРОЙКИ -->
     <div id="settings-screen" class="screen">
         <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
-            <h2 class="screen-title">Настройки</h2>
+            <button class="back-btn hover-sound" onclick="closeScreen('settings-screen')">←</button>
+            <h2 class="screen-title" data-lang="settings">Настройки</h2>
         </div>
         <div class="content-area">
             
             <div class="setting-row">
                 <div>
-                    <h4 style="margin: 0 0 5px 0;">Цвет профиля</h4>
-                    <p style="margin: 0; font-size: 12px; color: #888;">Выбери цвет интерфейса</p>
+                    <h4 data-lang="lang_title">Язык интерфейса</h4>
+                    <p data-lang="lang_desc">Выбери язык</p>
+                </div>
+                <select id="lang-select" class="input-field" style="width: auto; margin: 0;" onchange="changeLanguage(this.value)">
+                    <option value="ru">Русский</option>
+                    <option value="uk">Українська</option>
+                    <option value="en">English</option>
+                    <option value="tt">Татарча</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <h4 data-lang="color_title">Цвет профиля</h4>
                 </div>
                 <div class="theme-btns">
-                    <div class="theme-btn" style="background: #3b82f6;" onclick="changeTheme('theme-blue')"></div>
-                    <div class="theme-btn" style="background: #10b981;" onclick="changeTheme('theme-green')"></div>
-                    <div class="theme-btn" style="background: #ef4444;" onclick="changeTheme('theme-red')"></div>
-                    <div class="theme-btn" style="background: #8b5cf6;" onclick="changeTheme('theme-purple')"></div>
-                    <div class="theme-btn" style="background: #f59e0b;" onclick="changeTheme('theme-gold')"></div>
+                    <div class="theme-btn hover-sound" style="background: #3b82f6;" onclick="changeTheme('theme-blue')"></div>
+                    <div class="theme-btn hover-sound" style="background: #10b981;" onclick="changeTheme('theme-green')"></div>
+                    <div class="theme-btn hover-sound" style="background: #ef4444;" onclick="changeTheme('theme-red')"></div>
+                    <div class="theme-btn hover-sound" style="background: #8b5cf6;" onclick="changeTheme('theme-purple')"></div>
+                    <div class="theme-btn hover-sound" style="background: #f59e0b;" onclick="changeTheme('theme-gold')"></div>
                 </div>
             </div>
 
             <div class="setting-row">
                 <div style="width: 100%;">
-                    <h4 style="margin: 0 0 10px 0;">Изменить ник</h4>
+                    <h4 data-lang="nick_title">Изменить ник</h4>
                     <input type="text" id="settings-nick-input" class="input-field" placeholder="Новый ник">
-                    <button class="action-btn" onclick="updateNickname()">Сохранить ник</button>
+                    <button class="action-btn hover-sound" onclick="updateNickname()" data-lang="save_nick">Сохранить ник</button>
                 </div>
             </div>
 
             <div class="setting-row">
-                <div>
-                    <h4 style="margin: 0 0 5px 0;">Музыка</h4>
-                    <p style="margin: 0; font-size: 12px; color: #888;">Фоновая музыка в приложении</p>
+                <div style="width: 100%;">
+                    <h4 data-lang="avatar_title">Изменить аватарку</h4>
+                    <div class="emoji-picker">
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('👤')">👤</div>
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('🐱')">🐱</div>
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('🐺')">🐺</div>
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('🦁')">🦁</div>
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('🐉')">🐉</div>
+                        <div class="emoji-opt hover-sound" onclick="changeAvatar('👽')">👽</div>
+                    </div>
                 </div>
-                <button id="music-toggle-btn" class="action-btn" style="width: auto; padding: 10px 20px; margin: 0;" onclick="toggleMusic()">Включить</button>
+            </div>
+
+            <div class="setting-row">
+                <div style="width: 100%;">
+                    <h4 data-lang="bg_title">Фон профиля</h4>
+                    <div class="emoji-picker">
+                        <div class="emoji-opt hover-sound" onclick="changeProfileBg('🌌')">🌌</div>
+                        <div class="emoji-opt hover-sound" onclick="changeProfileBg('🌲')">🌲</div>
+                        <div class="emoji-opt hover-sound" onclick="changeProfileBg('🔥')">🔥</div>
+                        <div class="emoji-opt hover-sound" onclick="changeProfileBg('🌊')">🌊</div>
+                        <div class="emoji-opt hover-sound" onclick="changeProfileBg('🏙️')">🏙️</div>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -321,22 +411,22 @@
     <!-- ЭКРАН: КАРТА -->
     <div id="map-screen" class="screen">
         <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
-            <h2 class="screen-title">Карта Мира</h2>
+            <button class="back-btn hover-sound" onclick="closeScreen('map-screen')">←</button>
+            <h2 class="screen-title" data-lang="map_title">Карта Мира</h2>
         </div>
-        <div id="map-container">
-            <img id="map-image" src="map.jpg" alt="Карта" draggable="false">
+        <div id="map-container" style="flex-grow: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none;">
+            <img id="map-image" src="map.jpg" alt="Карта" draggable="false" style="max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;">
         </div>
     </div>
 
     <!-- ЭКРАН: МАГАЗИН НФТ -->
     <div id="shop-screen" class="screen">
         <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
-            <h2 class="screen-title">НФТ Стран</h2>
+            <button class="back-btn hover-sound" onclick="closeScreen('shop-screen')">←</button>
+            <h2 class="screen-title" data-lang="nft_title">НФТ Стран</h2>
         </div>
         <div class="content-area">
-            <p style="text-align: center; color: #aaa; font-size: 12px;">Твой баланс: <span id="shop-xp" style="color: var(--gold);">0</span> XP</p>
+            <p style="text-align: center; color: #aaa; font-size: 12px;"><span data-lang="my_balance">Баланс:</span> <span id="shop-xp" style="color: var(--gold); font-weight: bold;">0</span> 🪙</p>
             <div class="shop-grid" id="shop-items-container"></div>
         </div>
     </div>
@@ -344,92 +434,127 @@
     <!-- ЭКРАН: РЕЙТИНГИ -->
     <div id="rating-screen" class="screen">
         <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
-            <h2 class="screen-title">Рейтинг Игроков</h2>
+            <button class="back-btn hover-sound" onclick="closeScreen('rating-screen')">←</button>
+            <h2 class="screen-title" data-lang="rating_title">Рейтинги</h2>
         </div>
-        <div class="content-area" style="text-align: center;">
-            <p>Рейтинг игроков формируется в Телеграм-боте.</p>
-        </div>
-    </div>
-
-    <!-- МОДАЛКА ВХОДА -->
-    <div id="login-modal" class="modal">
-        <h2 style="margin-top: 0; text-align: center;" id="modal-title">Вход в Профиль</h2>
-        
-        <div id="login-view">
-            <p style="text-align: center; font-size: 12px; color: #aaa;">Введи свой ник из Телеграма</p>
-            <input type="text" id="nickname-input" class="input-field" placeholder="Твой ник (без @)" maxlength="20">
-            <button class="action-btn" onclick="loginUser()">Войти</button>
-        </div>
-
-        <div id="logged-view" style="display: none;">
-            <div style="text-align: center; margin-bottom: 20px;">
-                <p style="margin: 0; color: #aaa; font-size: 14px;">Твой баланс:</p>
-                <h2 style="margin: 5px 0; color: var(--gold); font-size: 36px;" id="modal-xp">0</h2>
+        <div class="content-area">
+            <div class="rating-tabs" id="rating-tabs">
+                <div class="rating-tab active hover-sound" onclick="switchRating('gdp', this)">ВВП</div>
+                <div class="rating-tab hover-sound" onclick="switchRating('population', this)">Население</div>
+                <div class="rating-tab hover-sound" onclick="switchRating('life', this)">Прод. жизни</div>
+                <div class="rating-tab hover-sound" onclick="switchRating('army', this)">Армия</div>
             </div>
-            
-            <input type="text" id="promo-input" class="input-field" placeholder="Введи промокод (например START-100)">
-            <button class="action-btn" onclick="redeemPromo()">Активировать</button>
-            
-            <p style="font-size: 12px; color: #aaa; text-align: center;">Купленные НФТ: <span id="modal-nfts" style="color: white;">нет</span></p>
-            
-            <button class="action-btn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444;" onclick="resetProfile()">Сбросить прогресс</button>
+            <div id="rating-list-container">
+                <!-- Сюда грузятся рейтинги -->
+            </div>
         </div>
-        
-        <button class="action-btn" style="background: transparent; color: white; border: 1px solid white;" onclick="closeModal('login-modal')">Закрыть</button>
     </div>
 
     <!-- АУДИО -->
-    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" loop></audio>
+    <audio id="hover-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+    <audio id="click-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
 
     <script>
-        // --- ДАННЫЕ ---
-        let userData = { nickname: null, xp: 0, nfts: [], usedPromos: [] };
-        let musicPlaying = false;
+        // --- БАЗА ДАННЫХ ПЕРЕВОДОВ (ЛОКАЛИЗАЦИЯ) ---
+        const translations = {
+            ru: { nft_title: "НФТ СТРАН", popular: "ПОПУЛЯРНОЕ", map_title: "КАРТА МИРА", explore: "ИССЛЕДОВАТЬ", rating_title: "РЕЙТИНГИ", top_players: "ТОП ИГРОКОВ", shop_title: "МАГАЗИН", soon: "СКОРО", home: "Главная", profile: "Профиль", settings: "Настройки", my_balance: "Мой баланс", login: "Войти", activate: "Активировать", my_nfts: "Мои НФТ Страны:", lang_title: "Язык интерфейса", lang_desc: "Выбери язык", color_title: "Цвет профиля", nick_title: "Изменить ник", save_nick: "Сохранить ник", avatar_title: "Изменить аватарку", bg_title: "Фон профиля" },
+            uk: { nft_title: "НФТ КРАЇН", popular: "ПОПУЛЯРНЕ", map_title: "КАРТА СВІТУ", explore: "ДОСЛІДИТИ", rating_title: "РЕЙТИНГИ", top_players: "ТОП ГРАВЦІВ", shop_title: "МАГАЗИН", soon: "СКОРО", home: "Головна", profile: "Профіль", settings: "Налаштування", my_balance: "Мій баланс", login: "Увійти", activate: "Активувати", my_nfts: "Мої НФТ Країни:", lang_title: "Мова інтерфейсу", lang_desc: "Обери мову", color_title: "Колір профілю", nick_title: "Змінити нік", save_nick: "Зберегти нік", avatar_title: "Змінити аватарку", bg_title: "Фон профілю" },
+            en: { nft_title: "COUNTRY NFT", popular: "POPULAR", map_title: "WORLD MAP", explore: "EXPLORE", rating_title: "RATINGS", top_players: "TOP PLAYERS", shop_title: "SHOP", soon: "SOON", home: "Home", profile: "Profile", settings: "Settings", my_balance: "My balance", login: "Login", activate: "Activate", my_nfts: "My Country NFTs:", lang_title: "Interface Language", lang_desc: "Choose language", color_title: "Profile Color", nick_title: "Change Nickname", save_nick: "Save Nickname", avatar_title: "Change Avatar", bg_title: "Profile Background" },
+            tt: { nft_title: "ИЛЛӘР НФТ", popular: "ПОПУЛЯР", map_title: "ДӨНЬЯ КАРТАСЫ", explore: "ТИКШЕРЕРГӘ", rating_title: "РЕЙТИНГЛАР", top_players: "ИҢ ЯХШЫ УЕНЧЫЛАР", shop_title: "КИБЕТ", soon: "ТИЗДӘ", home: "Баш бит", profile: "Профиль", settings: "Көйләүләр", my_balance: "Минем баланс", login: "Керү", activate: "Активлаштыру", my_nfts: "Минем НФТ Илләрем:", lang_title: "Интерфейс теле", lang_desc: "Телне сайлагыз", color_title: "Профиль төсе", nick_title: "Никны үзгәртү", save_nick: "Никны саклау", avatar_title: "Аватарны үзгәртү", bg_title: "Профиль фоны" }
+        };
+
+        // --- ДАННЫЕ ИГРОКА ---
+        let userData = { 
+            nickname: null, xp: 0, nfts: [], usedPromos: [], 
+            avatar: '👤', bg: '🌌', lang: 'ru' 
+        };
+
+        // --- ЗВУКИ ---
+        const hoverAudio = document.getElementById('hover-sound');
+        const clickAudio = document.getElementById('click-sound');
+        hoverAudio.volume = 0.1; clickAudio.volume = 0.2;
+
+        function initSounds() {
+            document.querySelectorAll('.hover-sound').forEach(el => {
+                el.addEventListener('mouseenter', () => { hoverAudio.currentTime = 0; hoverAudio.play().catch(e=>{}); });
+                el.addEventListener('click', () => { clickAudio.currentTime = 0; clickAudio.play().catch(e=>{}); });
+            });
+        }
 
         function loadData() {
-            let saved = localStorage.getItem('rp_app_data');
+            let saved = localStorage.getItem('rp_app_data_v2');
             if (saved) userData = JSON.parse(saved);
-            
-            // Загрузка темы
             let savedTheme = localStorage.getItem('rp_app_theme');
             if (savedTheme) document.body.className = savedTheme;
-
             updateUI();
+            initSounds();
         }
-        function saveData() { localStorage.setItem('rp_app_data', JSON.stringify(userData)); }
+        function saveData() { localStorage.setItem('rp_app_data_v2', JSON.stringify(userData)); }
 
         function updateUI() {
+            // Перевод
+            translatePage(userData.lang);
+
+            // Шапка и профиль
+            document.getElementById('ui-nickname').innerText = userData.nickname || "Гость";
+            document.getElementById('ui-tag').innerText = userData.nickname ? '@' + userData.nickname.toLowerCase() : "@войти";
+            document.getElementById('ui-avatar').innerText = userData.avatar;
+            document.getElementById('profile-avatar').innerText = userData.avatar;
+            document.getElementById('profile-bg').innerText = userData.bg;
+            
+            document.getElementById('ui-xp').innerText = userData.xp;
+            document.getElementById('profile-xp').innerText = userData.xp;
+            document.getElementById('shop-xp').innerText = userData.xp;
+            document.getElementById('profile-name').innerText = userData.nickname || "Гость";
+
+            // Вход/Выход
             if (userData.nickname) {
-                document.getElementById('ui-nickname').innerText = userData.nickname;
-                document.getElementById('ui-tag').innerText = '@' + userData.nickname.toLowerCase();
+                document.getElementById('login-prompt').style.display = 'none';
+                document.getElementById('logged-actions').style.display = 'block';
                 document.getElementById('settings-nick-input').value = userData.nickname;
             } else {
-                document.getElementById('ui-nickname').innerText = "Гость";
-                document.getElementById('ui-tag').innerText = "@войти";
+                document.getElementById('login-prompt').style.display = 'block';
+                document.getElementById('logged-actions').style.display = 'none';
             }
-            document.getElementById('ui-xp').innerText = userData.xp;
-            document.getElementById('shop-xp').innerText = userData.xp;
-            
-            renderShop();
 
-            if (userData.nickname) {
-                document.getElementById('login-view').style.display = 'none';
-                document.getElementById('logged-view').style.display = 'block';
-                document.getElementById('modal-xp').innerText = userData.xp;
-                document.getElementById('modal-nfts').innerText = userData.nfts.length > 0 ? userData.nfts.join(', ') : 'нет';
+            // НФТ в профиле
+            let profileNftContainer = document.getElementById('profile-nft-container');
+            profileNftContainer.innerHTML = '';
+            if (userData.nfts.length === 0) {
+                profileNftContainer.innerHTML = '<p style="color: #666; font-size: 12px; grid-column: span 2;">Пока пусто</p>';
             } else {
-                document.getElementById('login-view').style.display = 'block';
-                document.getElementById('logged-view').style.display = 'none';
+                userData.nfts.forEach(nftName => {
+                    let item = shopCatalog.find(i => i.name === nftName);
+                    let imgUrl = item && item.img ? item.img : '';
+                    let imgHtml = imgUrl ? `<img src="${imgUrl}">` : `<div style="width:40px;height:40px;background:#333;border-radius:8px;"></div>`;
+                    profileNftContainer.innerHTML += `<div class="nft-item">${imgHtml} <span>${nftName}</span></div>`;
+                });
             }
+
+            renderShop();
         }
 
-        // Вход
+        // --- ЯЗЫКИ ---
+        function changeLanguage(lang) {
+            userData.lang = lang;
+            saveData();
+            updateUI();
+        }
+
+        function translatePage(lang) {
+            const dict = translations[lang] || translations['ru'];
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                let key = el.getAttribute('data-lang');
+                if (dict[key]) el.innerText = dict[key];
+            });
+        }
+
+        // --- ЛОГИКА ---
         function loginUser() {
-            let nick = document.getElementById('nickname-input').value.trim();
-            if (nick.length < 3) { alert('Ник должен быть длиннее 3 символов!'); return; }
+            let nick = document.getElementById('login-nick-input').value.trim();
+            if (nick.length < 3) { alert('Ник слишком короткий!'); return; }
             userData.nickname = nick;
-            saveData(); updateUI(); closeModal('login-modal');
+            saveData(); updateUI(); alert('Успешный вход!');
         }
 
         function updateNickname() {
@@ -437,47 +562,25 @@
             if (newNick.length < 3) { alert('Ник слишком короткий!'); return; }
             userData.nickname = newNick;
             saveData(); updateUI(); alert('Ник изменен!');
-            closeScreen('settings-screen');
         }
 
-        function resetProfile() {
-            if(confirm('Точно сбросить весь прогресс?')) {
-                userData = { nickname: null, xp: 0, nfts: [], usedPromos: [] };
-                saveData(); updateUI();
-            }
-        }
+        function changeAvatar(emoji) { userData.avatar = emoji; saveData(); updateUI(); }
+        function changeProfileBg(emoji) { userData.bg = emoji; saveData(); updateUI(); }
 
-        // Промокоды
-        function redeemPromo() {
-            let code = document.getElementById('promo-input').value.trim().toUpperCase();
-            if (!code) return;
-            if (code === 'START-100') {
-                if (userData.usedPromos.includes(code)) { alert('Этот код уже использован!'); return; }
-                userData.xp += 100; userData.usedPromos.push(code);
-                saveData(); updateUI(); alert('Успешно! +100 XP');
-                document.getElementById('promo-input').value = '';
-            } else { alert('Неверный код.'); }
-        }
-
-        // --- НАСТРОЙКИ ---
         function changeTheme(themeName) {
             document.body.className = themeName;
             localStorage.setItem('rp_app_theme', themeName);
         }
 
-        function toggleMusic() {
-            let audio = document.getElementById('bg-music');
-            let btn = document.getElementById('music-toggle-btn');
-            if (musicPlaying) {
-                audio.pause();
-                btn.innerText = 'Включить';
-                btn.style.background = 'var(--accent-color)';
-            } else {
-                audio.play().catch(e => alert('Браузер заблокировал музыку. Нажми еще раз.'));
-                btn.innerText = 'Выключить';
-                btn.style.background = '#ef4444';
-            }
-            musicPlaying = !musicPlaying;
+        function redeemPromo() {
+            let code = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (!code) return;
+            if (code === 'START-100') {
+                if (userData.usedPromos.includes(code)) { alert('Код уже использован!'); return; }
+                userData.xp += 100; userData.usedPromos.push(code);
+                saveData(); updateUI(); alert('+100 XP');
+                document.getElementById('promo-input').value = '';
+            } else { alert('Неверный код.'); }
         }
 
         // --- МАГАЗИН ---
@@ -498,21 +601,22 @@
             shopCatalog.forEach(item => {
                 let isBought = userData.nfts.includes(item.name);
                 let canAfford = userData.xp >= item.price;
-                
                 let imgHtml = item.img ? `<img src="${item.img}" style="width: 100%; height: 100px; object-fit: contain; margin-bottom: 10px; border-radius: 8px; background: rgba(0,0,0,0.2);">` : '';
 
                 let div = document.createElement('div');
-                div.className = 'shop-item';
+                div.className = 'shop-item hover-sound';
                 div.innerHTML = `
                     ${imgHtml}
                     <h4>${item.name}</h4>
-                    <p>${item.price} XP</p>
-                    <button onclick="buyNFT(${item.id})" ${isBought || !canAfford ? 'disabled' : ''}>
-                        ${isBought ? 'Куплено' : (canAfford ? 'Купить' : 'Мало XP')}
+                    <p>${item.price} 🪙</p>
+                    <button class="hover-sound" onclick="buyNFT(${item.id})" ${isBought || !canAfford ? 'disabled' : ''}>
+                        ${isBought ? 'Куплено' : (canAfford ? 'Купить' : 'Мало 🪙')}
                     </button>
                 `;
                 container.appendChild(div);
             });
+            // Перепривязываем звуки к новым элементам
+            initSounds();
         }
 
         function buyNFT(id) {
@@ -524,36 +628,53 @@
             }
         }
 
+        // --- РЕЙТИНГИ (Данные из твоего списка) ---
+        const ratingData = {
+            gdp: [{r: 1, n: "Люменария", v: "$38,6 трлн"}, {r: 2, n: "Аустра", v: "$27,5 трлн"}, {r: 3, n: "Негеция", v: "$26,3 трлн"}, {r: 4, n: "Вергилия", v: "$11,4 трлн"}, {r: 5, n: "Ярландия", v: "$4,8 трлн"}],
+            population: [{r: 1, n: "Люменария", v: "223,3 млн"}, {r: 2, n: "Аустра", v: "216,4 млн"}, {r: 3, n: "Просперия", v: "180,6 млн"}, {r: 4, n: "Вергилия", v: "168,4 млн"}, {r: 5, n: "Негеция", v: "159,8 млн"}],
+            life: [{r: 1, n: "Урия", v: "92,7 лет"}, {r: 2, n: "Люменария", v: "92,0 лет"}, {r: 3, n: "Ярландия", v: "90,7 лет"}, {r: 4, n: "Негеция", v: "89,8 лет"}, {r: 5, n: "Гросс", v: "87,7 лет"}],
+            army: [{r: 1, n: "Люменария", v: "1"}, {r: 2, n: "Аустра", v: "2"}, {r: 3, n: "Негеция", v: "3"}, {r: 4, n: "Критания", v: "4"}, {r: 5, n: "Вергилия", v: "5"}]
+        };
+
+        function switchRating(type, btnElement) {
+            document.querySelectorAll('.rating-tab').forEach(t => t.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            let container = document.getElementById('rating-list-container');
+            container.innerHTML = '';
+            
+            ratingData[type].forEach(item => {
+                container.innerHTML += `
+                    <div class="rating-item hover-sound">
+                        <div class="rank">#${item.r}</div>
+                        <div class="name">${item.n}</div>
+                        <div class="value">${item.v}</div>
+                    </div>
+                `;
+            });
+            initSounds();
+        }
+
         // --- НАВИГАЦИЯ ---
         function openScreen(screenId) {
             document.getElementById(screenId).classList.add('active');
+            updateUI(); // Обновляем данные при входе
         }
         function closeScreen(screenId) {
             document.getElementById(screenId).classList.remove('active');
         }
-
-        function openLoginModal() {
-            updateUI();
-            document.getElementById('login-modal').style.display = 'flex';
-            setTimeout(() => document.getElementById('login-modal').classList.add('show'), 10);
-        }
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('show');
-            setTimeout(() => document.getElementById(id).style.display = 'none', 200);
+        function closeAllScreens() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         }
 
-        // ЗУМ КАРТЫ
+        // --- КАРТА (ЗУМ) ---
         const container = document.getElementById('map-container');
         const map = document.getElementById('map-image');
-        let scale = 1, isDragging = false, startX, startY, translateX = 0, translateY = 0;
-        let initialDistance = 0;
+        let scale = 1, isDragging = false, startX, startY, translateX = 0, translateY = 0, initialDistance = 0;
 
         container.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 2) {
-                initialDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-            } else if (e.touches.length === 1) {
-                isDragging = true; startX = e.touches[0].clientX - translateX; startY = e.touches[0].clientY - translateY;
-            }
+            if (e.touches.length === 2) initialDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+            else if (e.touches.length === 1) { isDragging = true; startX = e.touches[0].clientX - translateX; startY = e.touches[0].clientY - translateY; }
         }, {passive: false});
 
         container.addEventListener('touchmove', (e) => {
@@ -567,7 +688,6 @@
                 translateX = e.touches[0].clientX - startX; translateY = e.touches[0].clientY - startY; updateTransform();
             }
         }, {passive: false});
-
         container.addEventListener('touchend', () => { isDragging = false; });
         function updateTransform() { map.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
 
