@@ -33,7 +33,7 @@
             position: absolute; top: 0; left: 0; width: 100%; height: 70px;
             background: var(--panel-bg); backdrop-filter: blur(10px);
             display: flex; align-items: center; padding: 0 10px;
-            box-sizing: border-box; z-index: 10;
+            box-sizing: border-box; z-index: 50; /* ВЫСОКИЙ Z-INDEX ЧТОБЫ БЫТЬ ПОВЕРХ ВСЕГО */
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             border-bottom: 1px solid var(--border-color);
             overflow-x: auto; white-space: nowrap;
@@ -45,6 +45,7 @@
             font-size: 14px; font-weight: 600; padding: 10px 15px;
             border-radius: 8px; cursor: pointer; display: flex;
             align-items: center; margin-right: 10px; transition: all 0.2s ease;
+            pointer-events: auto; /* Кнопки всегда кликабельны */
         }
         
         .top-btn:hover { background: var(--btn-hover); transform: translateY(-2px); }
@@ -56,7 +57,7 @@
             position: absolute; top: 70px; left: 0; width: 100%; height: calc(100% - 70px);
             overflow: hidden; cursor: grab; background-color: var(--bg-color);
             display: flex; align-items: center; justify-content: center;
-            touch-action: none; /* Отключаем стандартный скролл на телефоне */
+            touch-action: none; z-index: 1;
         }
         #map-container:active { cursor: grabbing; }
 
@@ -70,7 +71,8 @@
         /* Холст для рисования */
         #drawing-canvas {
             position: absolute; top: 70px; left: 0; width: 100%; height: calc(100% - 70px);
-            z-index: 5; pointer-events: none; touch-action: none;
+            z-index: 2; /* Ниже кнопок */
+            pointer-events: none; touch-action: none;
         }
 
         /* Модальные окна */
@@ -324,4 +326,72 @@
             ],
             army: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Аустра", value: "" }, { rank: 3, name: "Негеция", value: "" }, { rank: 4, name: "Критания", value: "" }, { rank: 5, name: "Вергилия", value: "" }, { rank: 6, name: "Расшатай", value: "" }, { rank: 7, name: "Просперия", value: "" }, { rank: 8, name: "Роха", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Эшкирия", value: "" }, { rank: 11, name: "Новая Кайландия", value: "" }, { rank: 12, name: "Гайяна", value: "" }, { rank: 13, name: "Гросс", value: "" }, { rank: 14, name: "Мантия", value: "" }, { rank: 15, name: "Пагристан", value: "" }, { rank: 16, name: "Хисолия", value: "" }, { rank: 17, name: "Энландия", value: "" }, { rank: 18, name: "Асмаин", value: "" }, { rank: 19, name: "Урия", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Этрория", value: "" }, { rank: 23, name: "Ферондия", value: "" } ],
             life: [ { rank: 1, name: "Урия", value: "92,7 лет" }, { rank: 2, name: "Люменария", value: "92,0 лет" }, { rank: 3, name: "Ярландия", value: "90,7 лет" }, { rank: 4, name: "Негеция", value: "89,8 лет" }, { rank: 5, name: "Гросс", value: "87,7 лет" }, { rank: 6, name: "Ферондия", value: "85,6 лет" }, { rank: 7, name: "Этрория", value: "85,1 лет" }, { rank: 8, name: "Мантия", value: "84,8 лет" }, { rank: 9, name: "Энландия", value: "83,4 лет" }, { rank: 10, name: "Аустра", value: "82,3 года" }, { rank: 11, name: "Асмаин", value: "81,2 года" }, { rank: 12, name: "Критания", value: "79,3 года" }, { rank: 13, name: "Вергилия", value: "78,7 лет" }, { rank: 14, name: "Роха", value: "77,6 лет" }, { rank: 15, name: "Хисолия", value: "75,8 лет" }, { rank: 16, name: "Новая Кайландия", value: "74,6 лет" }, { rank: 17, name: "Просперия", value: "74,2 года" }, { rank: 18, name: "Эшкирия", value: "72,4 года" }, { rank: 19, name: "Расшатай", value: "71,4 года" }, { rank: 20, name: "Северный Сапах", value: "70,6 лет" }, { rank: 21, name: "Южный Сапах", value: "70,4 года" }, { rank: 22, name: "Пагристан", value: "67,2 года" }, { rank: 23, name: "Гайяна", value: "64,7 лет" } ],
-            happiness: [ { rank: 1, name: "Гросс", value: "" }, { rank: 2, name: "Урия", value: "" }, { rank: 3, name: "Асмаин", value: "" }, { rank: 4, name: "Этрория", value: "" }, { rank: 5, name: "Мантия", value: "" }, { rank: 6, name: "Энландия", value: "" }, { rank: 7, name: "Люменария", value: "" }, { rank: 8, name: "Негеция", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Роха", value: "" }, { rank: 11, name: "Ферондия", value: "" }, { rank: 12, name: "Хисолия", value: "" }, { rank: 13, name: "Просперия", value: "" }, { rank: 14, name: "Вергилия", value: "" }, { rank: 15, name: "Эшкирия", value: "" }, { rank: 16, name: "Новая Кайландия", value: "" }, { rank: 17, name: "Расшатай", value: "" }, { rank: 18, name: "Аустра", value: "" }, { rank: 19, name: "Северный Сапах", value: "" }, { rank: 20, name: "Южный Сапах", value: "" }, { rank: 21, name: "Пагристан", value: "" }, { rank
+            happiness: [ { rank: 1, name: "Гросс", value: "" }, { rank: 2, name: "Урия", value: "" }, { rank: 3, name: "Асмаин", value: "" }, { rank: 4, name: "Этрория", value: "" }, { rank: 5, name: "Мантия", value: "" }, { rank: 6, name: "Энландия", value: "" }, { rank: 7, name: "Люменария", value: "" }, { rank: 8, name: "Негеция", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Роха", value: "" }, { rank: 11, name: "Ферондия", value: "" }, { rank: 12, name: "Хисолия", value: "" }, { rank: 13, name: "Просперия", value: "" }, { rank: 14, name: "Вергилия", value: "" }, { rank: 15, name: "Эшкирия", value: "" }, { rank: 16, name: "Новая Кайландия", value: "" }, { rank: 17, name: "Расшатай", value: "" }, { rank: 18, name: "Аустра", value: "" }, { rank: 19, name: "Северный Сапах", value: "" }, { rank: 20, name: "Южный Сапах", value: "" }, { rank: 21, name: "Пагристан", value: "" }, { rank: 22, name: "Гайяна", value: "" }, { rank: 23, name: "Критания", value: "" } ],
+            security: [ { rank: 1, name: "Урия", value: "" }, { rank: 2, name: "Этрория", value: "" }, { rank: 3, name: "Гросс", value: "" }, { rank: 4, name: "Мантия", value: "" }, { rank: 5, name: "Ферондия", value: "" }, { rank: 6, name: "Хисолия", value: "" }, { rank: 7, name: "Асмаин", value: "" }, { rank: 8, name: "Энландия", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Люменария", value: "" }, { rank: 11, name: "Негеция", value: "" }, { rank: 12, name: "Просперия", value: "" }, { rank: 13, name: "Роха", value: "" }, { rank: 14, name: "Новая Кайландия", value: "" }, { rank: 15, name: "Расшатай", value: "" }, { rank: 16, name: "Эшкирия", value: "" }, { rank: 17, name: "Вергилия", value: "" }, { rank: 18, name: "Южный Сапах", value: "" }, { rank: 19, name: "Северный Сапах", value: "" }, { rank: 20, name: "Пагристан", value: "" }, { rank: 21, name: "Гайяна", value: "" }, { rank: 22, name: "Критания", value: "" }, { rank: 23, name: "Аустра", value: "" } ],
+            education: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Гросс", value: "" }, { rank: 4, name: "Ярландия", value: "" }, { rank: 5, name: "Мантия", value: "" }, { rank: 6, name: "Этрория", value: "" }, { rank: 7, name: "Вергилия", value: "" }, { rank: 8, name: "Энландия", value: "" }, { rank: 9, name: "Ферондия", value: "" }, { rank: 10, name: "Роха", value: "" }, { rank: 11, name: "Новая Кайландия", value: "" }, { rank: 12, name: "Аустра", value: "" }, { rank: 13, name: "Асмаин", value: "" }, { rank: 14, name: "Урия", value: "" }, { rank: 15, name: "Хисолия", value: "" }, { rank: 16, name: "Просперия", value: "" }, { rank: 17, name: "Эшкирия", value: "" }, { rank: 18, name: "Расшатай", value: "" }, { rank: 19, name: "Критания", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ],
+            medicine: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Ярландия", value: "" }, { rank: 4, name: "Вергилия", value: "" }, { rank: 5, name: "Гросс", value: "" }, { rank: 6, name: "Роха", value: "" }, { rank: 7, name: "Аустра", value: "" }, { rank: 8, name: "Мантия", value: "" }, { rank: 9, name: "Этрория", value: "" }, { rank: 10, name: "Энландия", value: "" }, { rank: 11, name: "Просперия", value: "" }, { rank: 12, name: "Урия", value: "" }, { rank: 13, name: "Асмаин", value: "" }, { rank: 14, name: "Хисолия", value: "" }, { rank: 15, name: "Ферондия", value: "" }, { rank: 16, name: "Новая Кайландия", value: "" }, { rank: 17, name: "Эшкирия", value: "" }, { rank: 18, name: "Расшатай", value: "" }, { rank: 19, name: "Критания", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ],
+            iq: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Вергилия", value: "" }, { rank: 4, name: "Гросс", value: "" }, { rank: 5, name: "Ярландия", value: "" }, { rank: 6, name: "Критания", value: "" }, { rank: 7, name: "Аустра", value: "" }, { rank: 8, name: "Мантия", value: "" }, { rank: 9, name: "Асмаин", value: "" }, { rank: 10, name: "Урия", value: "" }, { rank: 11, name: "Этрория", value: "" }, { rank: 12, name: "Роха", value: "" }, { rank: 13, name: "Новая Кайландия", value: "" }, { rank: 14, name: "Ферондия", value: "" }, { rank: 15, name: "Эшкирия", value: "" }, { rank: 16, name: "Просперия", value: "" }, { rank: 17, name: "Энландия", value: "" }, { rank: 18, name: "Хисолия", value: "" }, { rank: 19, name: "Расшатай", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ]
+        };
+
+        function switchTab(category) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            const btnMap = { 'gdp': 'ВВП', 'gdp_per_capita': 'ВВП на душу', 'population': 'Население', 'army': 'Армия', 'life': 'Прод. жизни', 'happiness': 'Счастье', 'security': 'Безопасность', 'education': 'Образование', 'medicine': 'Медицина', 'iq': 'IQ' };
+            buttons.forEach(btn => { if (btn.innerText === btnMap[category]) btn.classList.add('active'); });
+            const listContainer = document.getElementById('rating-list');
+            listContainer.innerHTML = '';
+            rankings[category].forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'rating-item';
+                div.innerHTML = `<span class="rank">${item.rank}.</span><span class="name">${item.name}</span><span class="value">${item.value}</span>`;
+                listContainer.appendChild(div);
+            });
+        }
+
+        // РИСОВАНИЕ
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false, lastX = 0, lastY = 0, history = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight - 70; redraw(); }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        function toggleDrawing() {
+            const isChecked = document.getElementById('draw-toggle').checked;
+            const undoBtn = document.getElementById('undo-btn');
+            if (isChecked) { 
+                canvas.style.pointerEvents = 'auto'; 
+                canvas.style.zIndex = '20'; /* Холст поверх карты, но под кнопками */
+                container.style.cursor = 'crosshair'; 
+                undoBtn.style.display = 'block'; 
+            }
+            else { 
+                canvas.style.pointerEvents = 'none'; 
+                canvas.style.zIndex = '2'; 
+                container.style.cursor = 'grab'; 
+                undoBtn.style.display = 'none'; 
+            }
+        }
+
+        function getTouchPos(e) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; }
+
+        canvas.addEventListener('mousedown', (e) => { saveState(); isDrawing = true; const rect = canvas.getBoundingClientRect(); lastX = e.clientX - rect.left; lastY = e.clientY - rect.top; });
+        canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const rect = canvas.getBoundingClientRect(); const cx = e.clientX - rect.left, cy = e.clientY - rect.top; drawLine(lastX, lastY, cx, cy); lastX = cx; lastY = cy; });
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseout', () => isDrawing = false);
+
+        canvas.addEventListener('touchstart', (e) => { if (!document.getElementById('draw-toggle').checked) return; e.preventDefault(); saveState(); isDrawing = true; const pos = getTouchPos(e); lastX = pos.x; lastY = pos.y; }, {passive: false});
+        canvas.addEventListener('touchmove', (e) => { if (!isDrawing) return; e.preventDefault(); const pos = getTouchPos(e); drawLine(lastX, lastY, pos.x, pos.y); lastX = pos.x; lastY = pos.y; }, {passive: false});
+        canvas.addEventListener('touchend', () => isDrawing = false);
+
+        function drawLine(x1, y1, x2, y2) {
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = 'red'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+        }
+
+        function saveState() { history.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 20) history.shift(); }
+        function undoDrawing() { if (history.length > 0) ctx.putImageData(history.pop(), 0, 0); else ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        function redraw() { ctx.clearRect(0, 0, canvas.width, canvas.height); history = []; }
+    </script>
+</body>
+</html>
