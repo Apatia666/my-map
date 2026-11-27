@@ -4,272 +4,412 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Мое Приложение Карта</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0b1a2a;
-            --panel-bg: rgba(20, 30, 45, 0.95);
+            --bg-color: #0d1117;
+            --panel-bg: #161b22;
             --text-color: #ffffff;
             --accent-color: #3b82f6;
             --accent-hover: #2563eb;
-            --btn-bg: rgba(255, 255, 255, 0.1);
-            --btn-hover: rgba(255, 255, 255, 0.2);
+            --gold: #fbbf24;
             --border-color: rgba(255, 255, 255, 0.1);
         }
-
-        body.theme-dark-forest { --bg-color: #0d1f14; --panel-bg: rgba(15, 35, 20, 0.95); --accent-color: #10b981; --accent-hover: #059669; }
-        body.theme-blood-moon { --bg-color: #2a0a0a; --panel-bg: rgba(40, 10, 10, 0.95); --accent-color: #ef4444; --accent-hover: #dc2626; }
 
         body, html {
             margin: 0; padding: 0; overflow: hidden;
             font-family: 'Montserrat', sans-serif;
             background-color: var(--bg-color); color: var(--text-color);
-            transition: background-color 0.5s ease;
             height: 100%; width: 100%;
+            user-select: none;
         }
 
-        /* Верхняя панель */
-        #top-bar {
-            position: absolute; top: 0; left: 0; width: 100%; height: 70px;
-            background: var(--panel-bg); backdrop-filter: blur(10px);
-            display: flex; align-items: center; padding: 0 10px;
-            box-sizing: border-box; z-index: 50; /* ВЫСОКИЙ Z-INDEX ЧТОБЫ БЫТЬ ПОВЕРХ ВСЕГО */
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            border-bottom: 1px solid var(--border-color);
-            overflow-x: auto; white-space: nowrap;
+        /* --- ГЛАВНЫЙ ЭКРАН (МЕНЮ) --- */
+        #main-menu {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow-y: auto; padding: 20px; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 15px;
+            padding-bottom: 100px; /* Место для нижней панели */
         }
 
-        .top-btn {
-            background: var(--btn-bg); border: 1px solid var(--border-color);
-            color: var(--text-color); font-family: 'Montserrat', sans-serif;
-            font-size: 14px; font-weight: 600; padding: 10px 15px;
-            border-radius: 8px; cursor: pointer; display: flex;
-            align-items: center; margin-right: 10px; transition: all 0.2s ease;
-            pointer-events: auto; /* Кнопки всегда кликабельны */
+        /* Шапка профиля */
+        .profile-header {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #1f232b; padding: 10px 15px; border-radius: 20px;
+            margin-bottom: 10px;
         }
+        .profile-info { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: url('https://i.pravatar.cc/100?img=11') center/cover; /* Заглушка аватарки */
+        }
+        .nickname { font-weight: 700; font-size: 16px; }
+        .tag { font-size: 12px; color: #888; }
+        .stats { display: flex; gap: 15px; font-weight: 700; }
+        .stat-item { display: flex; align-items: center; gap: 5px; }
+        .stat-icon { font-size: 18px; }
+
+        /* Карточки меню */
+        .menu-card {
+            border-radius: 20px; padding: 20px; position: relative;
+            cursor: pointer; overflow: hidden; transition: transform 0.2s;
+            min-height: 100px; display: flex; flex-direction: column; justify-content: center;
+        }
+        .menu-card:active { transform: scale(0.98); }
         
-        .top-btn:hover { background: var(--btn-hover); transform: translateY(-2px); }
-        .top-btn:active { transform: translateY(0); }
-        .top-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
-        /* Контейнер карты */
-        #map-container {
-            position: absolute; top: 70px; left: 0; width: 100%; height: calc(100% - 70px);
-            overflow: hidden; cursor: grab; background-color: var(--bg-color);
-            display: flex; align-items: center; justify-content: center;
-            touch-action: none; z-index: 1;
+        .card-title { font-size: 24px; font-weight: 800; margin: 0 0 5px 0; text-transform: uppercase; font-style: italic; }
+        .card-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 20px;
+            font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.3);
+            width: fit-content;
         }
-        #map-container:active { cursor: grabbing; }
 
-        /* Сама картинка */
+        /* Цвета карточек (как на скрине) */
+        .card-gold { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; }
+        .card-purple { background: linear-gradient(135deg, #6d28d9, #a78bfa); }
+        .card-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
+        .card-blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
+
+        /* Иконки на карточках */
+        .card-icon {
+            position: absolute; right: 15px; bottom: 10px; font-size: 60px;
+            opacity: 0.8; transform: rotate(-10deg);
+        }
+
+        /* --- НИЖНЯЯ ПАНЕЛЬ --- */
+        .bottom-nav {
+            position: absolute; bottom: 15px; left: 15px; right: 15px;
+            background: rgba(30, 35, 45, 0.95); backdrop-filter: blur(10px);
+            border-radius: 25px; display: flex; justify-content: space-around;
+            padding: 10px; border: 1px solid var(--border-color);
+            z-index: 50;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            color: #666; font-size: 10px; font-weight: 600; cursor: pointer;
+        }
+        .nav-item.active { color: var(--accent-color); }
+        .nav-item span { font-size: 20px; }
+
+        /* --- ЭКРАНЫ ПРИЛОЖЕНИЯ --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 40; display: none;
+            flex-direction: column;
+        }
+        .screen.active { display: flex; }
+        
+        .screen-header {
+            display: flex; align-items: center; padding: 15px; gap: 15px;
+            background: var(--panel-bg); border-bottom: 1px solid var(--border-color);
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .screen-title { font-size: 20px; font-weight: 700; margin: 0; }
+
+        /* Карта */
+        #map-container {
+            flex-grow: 1; overflow: hidden; display: flex; 
+            align-items: center; justify-content: center; touch-action: none;
+        }
         #map-image {
             max-width: 100%; max-height: 100%; object-fit: contain;
             pointer-events: none; transform-origin: center center;
-            will-change: transform;
         }
 
-        /* Холст для рисования */
-        #drawing-canvas {
-            position: absolute; top: 70px; left: 0; width: 100%; height: calc(100% - 70px);
-            z-index: 2; /* Ниже кнопок */
-            pointer-events: none; touch-action: none;
+        /* Магазин / Рейтинги контент */
+        .content-area { padding: 20px; overflow-y: auto; flex-grow: 1; }
+        
+        .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .shop-item {
+            background: var(--panel-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 15px; text-align: center;
         }
+        .shop-item h4 { margin: 0 0 5px 0; font-size: 14px; }
+        .shop-item p { margin: 0 0 10px 0; color: var(--gold); font-weight: 700; }
+        .shop-item button {
+            background: var(--accent-color); color: white; border: none; padding: 8px;
+            border-radius: 6px; width: 100%; cursor: pointer; font-weight: 600;
+        }
+        .shop-item button:disabled { background: #333; color: #666; }
 
-        /* Модальные окна */
+        /* Модалка для ввода кода */
         .modal {
             display: none; position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%) scale(0.95); opacity: 0;
-            background: var(--panel-bg); backdrop-filter: blur(15px);
-            color: var(--text-color); padding: 20px; border-radius: 16px;
-            z-index: 100; width: 90%; max-width: 500px; max-height: 80%;
+            background: var(--panel-bg); padding: 20px; border-radius: 16px;
+            z-index: 100; width: 90%; max-width: 400px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--border-color);
-            flex-direction: column; transition: opacity 0.2s ease, transform 0.2s ease;
+            flex-direction: column; transition: 0.2s;
         }
-
         .modal.show { display: flex; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-        .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;
+        .input-field {
+            width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box;
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
+            color: white; border-radius: 8px; font-family: 'Montserrat'; font-size: 16px;
         }
-        .modal-header h2 { margin: 0; font-weight: 700; font-size: 20px; }
-
-        .close-btn {
-            background: #ef4444; color: white; border: none; padding: 8px 16px;
-            border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s;
-        }
-        .close-btn:hover { background: #dc2626; }
-
-        /* Рейтинг */
-        .rating-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .tab-btn {
-            background: var(--btn-bg); color: var(--text-color); border: 1px solid var(--border-color);
-            padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
-            transition: all 0.2s; font-weight: 600;
-        }
-        .tab-btn.active { background: var(--accent-color); border-color: var(--accent-color); color: white; }
-
-        .rating-list { overflow-y: auto; flex-grow: 1; padding-right: 10px; }
-        .rating-item {
-            display: flex; justify-content: space-between; padding: 12px 15px;
-            margin-bottom: 5px; border-radius: 8px; font-size: 15px;
-            background: rgba(255,255,255,0.05); border: 1px solid transparent;
-        }
-        .rating-item .rank { font-weight: 700; color: var(--accent-color); width: 30px; }
-        .rating-item .name { flex-grow: 1; font-weight: 600; padding-left: 10px; }
-        .rating-item .value { font-weight: 700; }
-
-        /* Настройки */
-        .settings-group { margin-bottom: 20px; text-align: left; }
-        .settings-group label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
-        .styled-select {
-            width: 100%; padding: 12px; background: var(--btn-bg); color: var(--text-color);
-            border: 1px solid var(--border-color); border-radius: 8px; font-size: 15px;
-        }
-        
-        .switch-container {
-            display: flex; align-items: center; justify-content: space-between;
-            background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }
-        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #444; transition: .3s; border-radius: 30px;
-        }
-        .slider:before {
-            position: absolute; content: ""; height: 18px; width: 18px;
-            left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--accent-color); }
-        input:checked + .slider:before { transform: translateX(24px); }
-
-        #undo-btn {
-            display: none; background: var(--accent-color); color: white; border: none;
-            padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;
-            margin-top: 15px; width: 100%;
-        }
-
-        /* Напряженность */
-        .tension-bar-bg {
-            width: 100%; height: 25px; background: rgba(0,0,0,0.5);
-            border-radius: 12px; margin-top: 15px; overflow: hidden;
-        }
-        .tension-bar-fill {
-            width: 68%; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 13px; color: white;
+        .action-btn {
+            width: 100%; padding: 12px; background: var(--accent-color); color: white;
+            border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px;
         }
     </style>
 </head>
 <body>
 
-    <audio id="sound-hover" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
-    <audio id="sound-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
-    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop preload="auto"></audio>
-
-    <div id="top-bar">
-        <button class="top-btn hover-sound" onclick="openModal('settings-modal')">
-            <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-        </button>
-        <button class="top-btn hover-sound" onclick="openModal('world-modal')">Ситуация в мире</button>
-        <button class="top-btn hover-sound" onclick="openModal('rating-modal')">Рейтинг</button>
-    </div>
-
-    <div id="map-container">
-        <img id="map-image" src="map.jpg" alt="Карта" draggable="false">
-    </div>
-
-    <canvas id="drawing-canvas"></canvas>
-
-    <div id="settings-modal" class="modal">
-        <div class="modal-header"><h2>Настройки</h2><button class="close-btn hover-sound" onclick="closeModal('settings-modal')">Закрыть</button></div>
-        <div class="settings-group">
-            <label>Цвет интерфейса:</label>
-            <select class="styled-select hover-sound" onchange="changeTheme(this.value)">
-                <option value="theme-default">Стандартный</option>
-                <option value="theme-dark-forest">Темный лес</option>
-                <option value="theme-blood-moon">Кровавая луна</option>
-            </select>
-        </div>
-        <div class="settings-group">
-            <label>Режим рисования:</label>
-            <div class="switch-container">
-                <span>Рисовать на карте</span>
-                <label class="switch"><input type="checkbox" id="draw-toggle" onchange="toggleDrawing()"><span class="slider"></span></label>
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="main-menu">
+        
+        <!-- Профиль -->
+        <div class="profile-header" onclick="openLoginModal()">
+            <div class="profile-info">
+                <div class="avatar" id="avatar-display"></div>
+                <div>
+                    <div class="nickname" id="ui-nickname">Гость</div>
+                    <div class="tag" id="ui-tag">@нажми_чтобы_войти</div>
+                </div>
             </div>
-            <button id="undo-btn" class="hover-sound" onclick="undoDrawing()">↩ Отменить действие</button>
+            <div class="stats">
+                <div class="stat-item"><span class="stat-icon">🪙</span><span id="ui-xp">0</span></div>
+            </div>
+        </div>
+
+        <!-- Карточки -->
+        <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
+            <h2 class="card-title">НФТ СТРАН</h2>
+            <span class="card-badge">ПОПУЛЯРНОЕ</span>
+            <div class="card-icon">🗺️</div>
+        </div>
+
+        <div class="menu-card card-blue" onclick="openScreen('map-screen')">
+            <h2 class="card-title">КАРТА МИРА</h2>
+            <span class="card-badge">ИССЛЕДОВАТЬ</span>
+            <div class="card-icon">🌍</div>
+        </div>
+
+        <div class="menu-card card-red" onclick="openScreen('rating-screen')">
+            <h2 class="card-title">РЕЙТИНГИ</h2>
+            <span class="card-badge">ТОП ИГРОКОВ</span>
+            <div class="card-icon">🏆</div>
+        </div>
+
+        <div class="menu-card card-gold">
+            <h2 class="card-title">МАГАЗИН</h2>
+            <span class="card-badge">СКОРО</span>
+            <div class="card-icon">🛒</div>
+        </div>
+
+    </div>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <span>🏠</span>
+            Главная
+        </div>
+        <div class="nav-item" onclick="openLoginModal()">
+            <span>👤</span>
+            Профиль
+        </div>
+        <div class="nav-item" onclick="alert('Скоро!')">
+            <span>⚙️</span>
+            Настройки
         </div>
     </div>
 
-    <div id="world-modal" class="modal">
-        <div class="modal-header"><h2>Ситуация в мире</h2><button class="close-btn hover-sound" onclick="closeModal('world-modal')">Закрыть</button></div>
-        <div style="text-align: center; padding: 20px;">
-            <h3>Напряженность:</h3>
-            <div class="tension-bar-bg"><div class="tension-bar-fill">68%</div></div>
-            <p style="color: #f59e0b; font-weight: 600;">Статус: Растущее напряжение</p>
+    <!-- ЭКРАН: КАРТА -->
+    <div id="map-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
+            <h2 class="screen-title">Карта Мира</h2>
+        </div>
+        <div id="map-container">
+            <img id="map-image" src="map.jpg" alt="Карта" draggable="false">
         </div>
     </div>
 
-    <div id="rating-modal" class="modal">
-        <div class="modal-header"><h2>Мировые Рейтинги</h2><button class="close-btn hover-sound" onclick="closeModal('rating-modal')">Закрыть</button></div>
-        <div class="rating-tabs" id="tabs-container">
-            <button class="tab-btn hover-sound active" onclick="switchTab('gdp')">ВВП</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('gdp_per_capita')">ВВП на душу</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('population')">Население</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('army')">Армия</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('life')">Прод. жизни</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('happiness')">Счастье</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('security')">Безопасность</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('education')">Образование</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('medicine')">Медицина</button>
-            <button class="tab-btn hover-sound" onclick="switchTab('iq')">IQ</button>
+    <!-- ЭКРАН: МАГАЗИН НФТ -->
+    <div id="shop-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
+            <h2 class="screen-title">НФТ Стран</h2>
         </div>
-        <div class="rating-list" id="rating-list"></div>
+        <div class="content-area">
+            <p style="text-align: center; color: #aaa; font-size: 12px;">Твой баланс: <span id="shop-xp" style="color: var(--gold);">0</span> XP</p>
+            <div class="shop-grid" id="shop-items-container"></div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН: РЕЙТИНГИ -->
+    <div id="rating-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
+            <h2 class="screen-title">Рейтинг Игроков</h2>
+        </div>
+        <div class="content-area" style="text-align: center;">
+            <p>Рейтинг игроков формируется в Телеграм-боте.</p>
+            <p style="color: #aaa; font-size: 12px;">Скоро здесь будет таблица лидеров!</p>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА ВХОДА / АКТИВАЦИИ -->
+    <div id="login-modal" class="modal">
+        <h2 style="margin-top: 0; text-align: center;" id="modal-title">Вход в Профиль</h2>
+        <p style="text-align: center; font-size: 12px; color: #aaa;">Введи свой ник из Телеграма</p>
+        
+        <div id="login-view">
+            <input type="text" id="nickname-input" class="input-field" placeholder="Твой ник (без @)" maxlength="20">
+            <button class="action-btn" onclick="loginUser()">Войти</button>
+        </div>
+
+        <div id="logged-view" style="display: none;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p style="margin: 0; color: #aaa; font-size: 14px;">Твой баланс:</p>
+                <h2 style="margin: 5px 0; color: var(--gold); font-size: 36px;" id="modal-xp">0</h2>
+            </div>
+            
+            <input type="text" id="promo-input" class="input-field" placeholder="Введи промокод (например START-100)">
+            <button class="action-btn" style="margin-bottom: 10px;" onclick="redeemPromo()">Активировать</button>
+            
+            <p style="font-size: 12px; color: #aaa; text-align: center;">Купленные НФТ: <span id="modal-nfts" style="color: white;">нет</span></p>
+            
+            <button class="action-btn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; margin-top: 10px;" onclick="resetProfile()">Сбросить прогресс</button>
+        </div>
+        
+        <button class="action-btn" style="background: transparent; color: white; margin-top: 10px;" onclick="closeModal('login-modal')">Закрыть</button>
     </div>
 
     <script>
-        // ЗВУКИ
-        const hoverSound = document.getElementById('sound-hover');
-        const clickSound = document.getElementById('sound-click');
-        const bgMusic = document.getElementById('bg-music');
-        hoverSound.volume = 0.1; clickSound.volume = 0.2; bgMusic.volume = 0.3;
-        let musicStarted = false;
-        document.body.addEventListener('click', () => { if (!musicStarted) { bgMusic.play().catch(()=>{}); musicStarted = true; } });
-        document.querySelectorAll('.hover-sound').forEach(el => {
-            el.addEventListener('mouseenter', () => { hoverSound.currentTime = 0; hoverSound.play().catch(e=>{}); });
-            el.addEventListener('click', () => { clickSound.currentTime = 0; clickSound.play().catch(e=>{}); });
-        });
+        // --- ДАННЫЕ ИГРОКА ---
+        let userData = { nickname: null, xp: 0, nfts: [], usedPromos: [] };
 
-        // ЗУМ И ТАСКАНИЕ
+        // Загрузка при старте
+        function loadData() {
+            let saved = localStorage.getItem('rp_app_data');
+            if (saved) userData = JSON.parse(saved);
+            updateUI();
+        }
+        function saveData() { localStorage.setItem('rp_app_data', JSON.stringify(userData)); }
+
+        // Обновление интерфейса
+        function updateUI() {
+            // Главный экран
+            if (userData.nickname) {
+                document.getElementById('ui-nickname').innerText = userData.nickname;
+                document.getElementById('ui-tag').innerText = '@' + userData.nickname.toLowerCase();
+            } else {
+                document.getElementById('ui-nickname').innerText = "Гость";
+                document.getElementById('ui-tag').innerText = "@войти";
+            }
+            document.getElementById('ui-xp').innerText = userData.xp;
+            
+            // Магазин
+            document.getElementById('shop-xp').innerText = userData.xp;
+            renderShop();
+
+            // Модалка
+            if (userData.nickname) {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('logged-view').style.display = 'block';
+                document.getElementById('modal-xp').innerText = userData.xp;
+                document.getElementById('modal-nfts').innerText = userData.nfts.length > 0 ? userData.nfts.join(', ') : 'нет';
+            } else {
+                document.getElementById('login-view').style.display = 'block';
+                document.getElementById('logged-view').style.display = 'none';
+            }
+        }
+
+        // Вход
+        function loginUser() {
+            let nick = document.getElementById('nickname-input').value.trim();
+            if (nick.length < 3) { alert('Ник должен быть длиннее 3 символов!'); return; }
+            userData.nickname = nick;
+            saveData(); updateUI();
+        }
+
+        // Сброс
+        function resetProfile() {
+            if(confirm('Точно сбросить весь прогресс?')) {
+                userData = { nickname: null, xp: 0, nfts: [], usedPromos: [] };
+                saveData(); updateUI();
+            }
+        }
+
+        // Активация кода
+        function redeemPromo() {
+            let code = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (!code) return;
+            if (code === 'START-100') {
+                if (userData.usedPromos.includes(code)) { alert('Этот код уже использован!'); return; }
+                userData.xp += 100; userData.usedPromos.push(code);
+                saveData(); updateUI(); alert('Успешно! +100 XP');
+                document.getElementById('promo-input').value = '';
+            } else { alert('Неверный код.'); }
+        }
+
+        // --- МАГАЗИН ---
+        const shopCatalog = [
+            { id: 1, name: 'Негеция', price: 50 }, { id: 2, name: 'Аустра', price: 60 },
+            { id: 3, name: 'Люменария', price: 100 }, { id: 4, name: 'Гросс', price: 30 },
+            { id: 5, name: 'Роха', price: 40 }, { id: 6, name: 'Вергилия', price: 80 }
+        ];
+
+        function renderShop() {
+            let container = document.getElementById('shop-items-container');
+            if(!container) return;
+            container.innerHTML = '';
+            shopCatalog.forEach(item => {
+                let isBought = userData.nfts.includes(item.name);
+                let canAfford = userData.xp >= item.price;
+                let div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+                    <h4>${item.name}</h4>
+                    <p>${item.price} XP</p>
+                    <button onclick="buyNFT(${item.id})" ${isBought || !canAfford ? 'disabled' : ''}>
+                        ${isBought ? 'Куплено' : (canAfford ? 'Купить' : 'Мало XP')}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function buyNFT(id) {
+            let item = shopCatalog.find(i => i.id === id);
+            if (!item) return;
+            if (userData.xp >= item.price && !userData.nfts.includes(item.name)) {
+                userData.xp -= item.price; userData.nfts.push(item.name);
+                saveData(); updateUI(); alert(`Куплено: ${item.name}!`);
+            }
+        }
+
+        // --- НАВИГАЦИЯ ---
+        function openScreen(screenId) {
+            document.getElementById(screenId).classList.add('active');
+        }
+        function closeScreen(screenId) {
+            document.getElementById(screenId).classList.remove('active');
+        }
+
+        function openLoginModal() {
+            updateUI();
+            document.getElementById('login-modal').style.display = 'flex';
+            setTimeout(() => document.getElementById('login-modal').classList.add('show'), 10);
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+            setTimeout(() => document.getElementById(id).style.display = 'none', 200);
+        }
+
+        // ЗУМ КАРТЫ
         const container = document.getElementById('map-container');
         const map = document.getElementById('map-image');
         let scale = 1, isDragging = false, startX, startY, translateX = 0, translateY = 0;
-
-        // Для ПК (колесико)
-        container.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            const delta = e.deltaY > 0 ? -0.1 : 0.1;
-            scale = Math.min(Math.max(0.5, scale + delta), 5);
-            updateTransform();
-        });
-
-        // Для ПК (мышь)
-        container.addEventListener('mousedown', (e) => {
-            if (document.getElementById('draw-toggle').checked) return;
-            isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY;
-        });
-        window.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
-            translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform();
-        });
-        window.addEventListener('mouseup', () => { isDragging = false; });
-
-        // Для ТЕЛЕФОНОВ (тач)
         let initialDistance = 0;
+
         container.addEventListener('touchstart', (e) => {
-            if (document.getElementById('draw-toggle').checked) return;
             if (e.touches.length === 2) {
                 initialDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
             } else if (e.touches.length === 1) {
@@ -278,7 +418,6 @@
         }, {passive: false});
 
         container.addEventListener('touchmove', (e) => {
-            if (document.getElementById('draw-toggle').checked) return;
             e.preventDefault();
             if (e.touches.length === 2) {
                 const currentDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
@@ -291,107 +430,9 @@
         }, {passive: false});
 
         container.addEventListener('touchend', () => { isDragging = false; });
-
         function updateTransform() { map.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
 
-        // МОДАЛЬНЫЕ ОКНА
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            modal.style.display = 'flex';
-            setTimeout(() => modal.classList.add('show'), 10);
-            if (id === 'rating-modal') switchTab('gdp');
-        }
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.remove('show');
-            setTimeout(() => modal.style.display = 'none', 200);
-        }
-        window.onclick = function(event) { if (event.target.classList.contains('modal')) closeModal(event.target.id); }
-
-        function changeTheme(themeName) {
-            document.body.className = '';
-            if (themeName !== 'theme-default') document.body.classList.add(themeName);
-        }
-
-        // РЕЙТИНГ
-        const rankings = {
-            gdp: [
-                { rank: 1, name: "Люменария", value: "$38,6 трлн" }, { rank: 2, name: "Аустра", value: "$27,5 трлн" }, { rank: 3, name: "Негеция", value: "$26,3 трлн" }, { rank: 4, name: "Вергилия", value: "$11,4 трлн" }, { rank: 5, name: "Ярландия", value: "$4,8 трлн" }, { rank: 6, name: "Просперия", value: "$3,7 трлн" }, { rank: 7, name: "Гросс", value: "$3,2 трлн" }, { rank: 8, name: "Критания", value: "$2,6 трлн" }, { rank: 9, name: "Роха", value: "$1,8 трлн" }, { rank: 10, name: "Эшкирия", value: "$1,4 трлн" }, { rank: 11, name: "Новая Кайландия", value: "$970 млрд" }, { rank: 12, name: "Расшатай", value: "$925 млрд" }, { rank: 13, name: "Энландия", value: "$740 млрд" }, { rank: 14, name: "Мантия", value: "$630 млрд" }, { rank: 15, name: "Этрория", value: "$315 млрд" }, { rank: 16, name: "Асмаин", value: "$280 млрд" }, { rank: 17, name: "Хисолия", value: "$240 млрд" }, { rank: 18, name: "Урия", value: "$190 млрд" }, { rank: 19, name: "Гайяна", value: "$155 млрд" }, { rank: 20, name: "Пагристан", value: "$105 млрд" }, { rank: 21, name: "Северный Сапах", value: "$95 млрд" }, { rank: 22, name: "Южный Сапах", value: "$80 млрд" }, { rank: 23, name: "Ферондия", value: "$50 млрд" }
-            ],
-            gdp_per_capita: [
-                { rank: 1, name: "Этрория", value: "$175 000" }, { rank: 2, name: "Люменария", value: "$172 900" }, { rank: 3, name: "Негеция", value: "$164 600" }, { rank: 4, name: "Аустра", value: "$127 100" }, { rank: 5, name: "Вергилия", value: "$67 700" }, { rank: 6, name: "Ярландия", value: "$58 000" }, { rank: 7, name: "Ферондия", value: "$53 800" }, { rank: 8, name: "Гросс", value: "$47 700" }, { rank: 9, name: "Урия", value: "$44 200" }, { rank: 10, name: "Роха", value: "$36 700" }, { rank: 11, name: "Критания", value: "$30 800" }, { rank: 12, name: "Мантия", value: "$29 600" }, { rank: 13, name: "Эшкирия", value: "$27 300" }, { rank: 14, name: "Южный Сапах", value: "$23 500" }, { rank: 15, name: "Просперия", value: "$20 500" }, { rank: 16, name: "Северный Сапах", value: "$20 200" }, { rank: 17, name: "Энландия", value: "$20 200" }, { rank: 18, name: "Асмаин", value: "$15 900" }, { rank: 19, name: "Новая Кайландия", value: "$15 300" }, { rank: 20, name: "Расшатай", value: "$8 900" }, { rank: 21, name: "Хисолия", value: "$6 300" }, { rank: 22, name: "Гайяна", value: "$2 900" }, { rank: 23, name: "Пагристан", value: "$1 900" }
-            ],
-            population: [
-                { rank: 1, name: "Люменария", value: "223,3 млн" }, { rank: 2, name: "Аустра", value: "216,4 млн" }, { rank: 3, name: "Просперия", value: "180,6 млн" }, { rank: 4, name: "Вергилия", value: "168,4 млн" }, { rank: 5, name: "Негеция", value: "159,8 млн" }, { rank: 6, name: "Расшатай", value: "104,3 млн" }, { rank: 7, name: "Критания", value: "84,5 млн" }, { rank: 8, name: "Ярландия", value: "82,7 млн" }, { rank: 9, name: "Гросс", value: "67,1 млн" }, { rank: 10, name: "Новая Кайландия", value: "63,6 млн" }, { rank: 11, name: "Пагристан", value: "56,4 млн" }, { rank: 12, name: "Гайяна", value: "53,2 млн" }, { rank: 13, name: "Эшкирия", value: "51,3 млн" }, { rank: 14, name: "Роха", value: "49,1 млн" }, { rank: 15, name: "Хисолия", value: "38,4 млн" }, { rank: 16, name: "Энландия", value: "36,6 млн" }, { rank: 17, name: "Мантия", value: "21,3 млн" }, { rank: 18, name: "Асмаин", value: "17,6 млн" }, { rank: 19, name: "Северный Сапах", value: "4,7 млн" }, { rank: 20, name: "Урия", value: "4,3 млн" }, { rank: 21, name: "Южный Сапах", value: "3,4 млн" }, { rank: 22, name: "Этрория", value: "1,8 млн" }, { rank: 23, name: "Ферондия", value: "930 тыс." }
-            ],
-            army: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Аустра", value: "" }, { rank: 3, name: "Негеция", value: "" }, { rank: 4, name: "Критания", value: "" }, { rank: 5, name: "Вергилия", value: "" }, { rank: 6, name: "Расшатай", value: "" }, { rank: 7, name: "Просперия", value: "" }, { rank: 8, name: "Роха", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Эшкирия", value: "" }, { rank: 11, name: "Новая Кайландия", value: "" }, { rank: 12, name: "Гайяна", value: "" }, { rank: 13, name: "Гросс", value: "" }, { rank: 14, name: "Мантия", value: "" }, { rank: 15, name: "Пагристан", value: "" }, { rank: 16, name: "Хисолия", value: "" }, { rank: 17, name: "Энландия", value: "" }, { rank: 18, name: "Асмаин", value: "" }, { rank: 19, name: "Урия", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Этрория", value: "" }, { rank: 23, name: "Ферондия", value: "" } ],
-            life: [ { rank: 1, name: "Урия", value: "92,7 лет" }, { rank: 2, name: "Люменария", value: "92,0 лет" }, { rank: 3, name: "Ярландия", value: "90,7 лет" }, { rank: 4, name: "Негеция", value: "89,8 лет" }, { rank: 5, name: "Гросс", value: "87,7 лет" }, { rank: 6, name: "Ферондия", value: "85,6 лет" }, { rank: 7, name: "Этрория", value: "85,1 лет" }, { rank: 8, name: "Мантия", value: "84,8 лет" }, { rank: 9, name: "Энландия", value: "83,4 лет" }, { rank: 10, name: "Аустра", value: "82,3 года" }, { rank: 11, name: "Асмаин", value: "81,2 года" }, { rank: 12, name: "Критания", value: "79,3 года" }, { rank: 13, name: "Вергилия", value: "78,7 лет" }, { rank: 14, name: "Роха", value: "77,6 лет" }, { rank: 15, name: "Хисолия", value: "75,8 лет" }, { rank: 16, name: "Новая Кайландия", value: "74,6 лет" }, { rank: 17, name: "Просперия", value: "74,2 года" }, { rank: 18, name: "Эшкирия", value: "72,4 года" }, { rank: 19, name: "Расшатай", value: "71,4 года" }, { rank: 20, name: "Северный Сапах", value: "70,6 лет" }, { rank: 21, name: "Южный Сапах", value: "70,4 года" }, { rank: 22, name: "Пагристан", value: "67,2 года" }, { rank: 23, name: "Гайяна", value: "64,7 лет" } ],
-            happiness: [ { rank: 1, name: "Гросс", value: "" }, { rank: 2, name: "Урия", value: "" }, { rank: 3, name: "Асмаин", value: "" }, { rank: 4, name: "Этрория", value: "" }, { rank: 5, name: "Мантия", value: "" }, { rank: 6, name: "Энландия", value: "" }, { rank: 7, name: "Люменария", value: "" }, { rank: 8, name: "Негеция", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Роха", value: "" }, { rank: 11, name: "Ферондия", value: "" }, { rank: 12, name: "Хисолия", value: "" }, { rank: 13, name: "Просперия", value: "" }, { rank: 14, name: "Вергилия", value: "" }, { rank: 15, name: "Эшкирия", value: "" }, { rank: 16, name: "Новая Кайландия", value: "" }, { rank: 17, name: "Расшатай", value: "" }, { rank: 18, name: "Аустра", value: "" }, { rank: 19, name: "Северный Сапах", value: "" }, { rank: 20, name: "Южный Сапах", value: "" }, { rank: 21, name: "Пагристан", value: "" }, { rank: 22, name: "Гайяна", value: "" }, { rank: 23, name: "Критания", value: "" } ],
-            security: [ { rank: 1, name: "Урия", value: "" }, { rank: 2, name: "Этрория", value: "" }, { rank: 3, name: "Гросс", value: "" }, { rank: 4, name: "Мантия", value: "" }, { rank: 5, name: "Ферондия", value: "" }, { rank: 6, name: "Хисолия", value: "" }, { rank: 7, name: "Асмаин", value: "" }, { rank: 8, name: "Энландия", value: "" }, { rank: 9, name: "Ярландия", value: "" }, { rank: 10, name: "Люменария", value: "" }, { rank: 11, name: "Негеция", value: "" }, { rank: 12, name: "Просперия", value: "" }, { rank: 13, name: "Роха", value: "" }, { rank: 14, name: "Новая Кайландия", value: "" }, { rank: 15, name: "Расшатай", value: "" }, { rank: 16, name: "Эшкирия", value: "" }, { rank: 17, name: "Вергилия", value: "" }, { rank: 18, name: "Южный Сапах", value: "" }, { rank: 19, name: "Северный Сапах", value: "" }, { rank: 20, name: "Пагристан", value: "" }, { rank: 21, name: "Гайяна", value: "" }, { rank: 22, name: "Критания", value: "" }, { rank: 23, name: "Аустра", value: "" } ],
-            education: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Гросс", value: "" }, { rank: 4, name: "Ярландия", value: "" }, { rank: 5, name: "Мантия", value: "" }, { rank: 6, name: "Этрория", value: "" }, { rank: 7, name: "Вергилия", value: "" }, { rank: 8, name: "Энландия", value: "" }, { rank: 9, name: "Ферондия", value: "" }, { rank: 10, name: "Роха", value: "" }, { rank: 11, name: "Новая Кайландия", value: "" }, { rank: 12, name: "Аустра", value: "" }, { rank: 13, name: "Асмаин", value: "" }, { rank: 14, name: "Урия", value: "" }, { rank: 15, name: "Хисолия", value: "" }, { rank: 16, name: "Просперия", value: "" }, { rank: 17, name: "Эшкирия", value: "" }, { rank: 18, name: "Расшатай", value: "" }, { rank: 19, name: "Критания", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ],
-            medicine: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Ярландия", value: "" }, { rank: 4, name: "Вергилия", value: "" }, { rank: 5, name: "Гросс", value: "" }, { rank: 6, name: "Роха", value: "" }, { rank: 7, name: "Аустра", value: "" }, { rank: 8, name: "Мантия", value: "" }, { rank: 9, name: "Этрория", value: "" }, { rank: 10, name: "Энландия", value: "" }, { rank: 11, name: "Просперия", value: "" }, { rank: 12, name: "Урия", value: "" }, { rank: 13, name: "Асмаин", value: "" }, { rank: 14, name: "Хисолия", value: "" }, { rank: 15, name: "Ферондия", value: "" }, { rank: 16, name: "Новая Кайландия", value: "" }, { rank: 17, name: "Эшкирия", value: "" }, { rank: 18, name: "Расшатай", value: "" }, { rank: 19, name: "Критания", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ],
-            iq: [ { rank: 1, name: "Люменария", value: "" }, { rank: 2, name: "Негеция", value: "" }, { rank: 3, name: "Вергилия", value: "" }, { rank: 4, name: "Гросс", value: "" }, { rank: 5, name: "Ярландия", value: "" }, { rank: 6, name: "Критания", value: "" }, { rank: 7, name: "Аустра", value: "" }, { rank: 8, name: "Мантия", value: "" }, { rank: 9, name: "Асмаин", value: "" }, { rank: 10, name: "Урия", value: "" }, { rank: 11, name: "Этрория", value: "" }, { rank: 12, name: "Роха", value: "" }, { rank: 13, name: "Новая Кайландия", value: "" }, { rank: 14, name: "Ферондия", value: "" }, { rank: 15, name: "Эшкирия", value: "" }, { rank: 16, name: "Просперия", value: "" }, { rank: 17, name: "Энландия", value: "" }, { rank: 18, name: "Хисолия", value: "" }, { rank: 19, name: "Расшатай", value: "" }, { rank: 20, name: "Северный Сапах", value: "" }, { rank: 21, name: "Южный Сапах", value: "" }, { rank: 22, name: "Пагристан", value: "" }, { rank: 23, name: "Гайяна", value: "" } ]
-        };
-
-        function switchTab(category) {
-            const buttons = document.querySelectorAll('.tab-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
-            const btnMap = { 'gdp': 'ВВП', 'gdp_per_capita': 'ВВП на душу', 'population': 'Население', 'army': 'Армия', 'life': 'Прод. жизни', 'happiness': 'Счастье', 'security': 'Безопасность', 'education': 'Образование', 'medicine': 'Медицина', 'iq': 'IQ' };
-            buttons.forEach(btn => { if (btn.innerText === btnMap[category]) btn.classList.add('active'); });
-            const listContainer = document.getElementById('rating-list');
-            listContainer.innerHTML = '';
-            rankings[category].forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'rating-item';
-                div.innerHTML = `<span class="rank">${item.rank}.</span><span class="name">${item.name}</span><span class="value">${item.value}</span>`;
-                listContainer.appendChild(div);
-            });
-        }
-
-        // РИСОВАНИЕ
-        const canvas = document.getElementById('drawing-canvas');
-        const ctx = canvas.getContext('2d');
-        let isDrawing = false, lastX = 0, lastY = 0, history = [];
-
-        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight - 70; redraw(); }
-        window.addEventListener('resize', resizeCanvas); resizeCanvas();
-
-        function toggleDrawing() {
-            const isChecked = document.getElementById('draw-toggle').checked;
-            const undoBtn = document.getElementById('undo-btn');
-            if (isChecked) { 
-                canvas.style.pointerEvents = 'auto'; 
-                canvas.style.zIndex = '20'; /* Холст поверх карты, но под кнопками */
-                container.style.cursor = 'crosshair'; 
-                undoBtn.style.display = 'block'; 
-            }
-            else { 
-                canvas.style.pointerEvents = 'none'; 
-                canvas.style.zIndex = '2'; 
-                container.style.cursor = 'grab'; 
-                undoBtn.style.display = 'none'; 
-            }
-        }
-
-        function getTouchPos(e) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; }
-
-        canvas.addEventListener('mousedown', (e) => { saveState(); isDrawing = true; const rect = canvas.getBoundingClientRect(); lastX = e.clientX - rect.left; lastY = e.clientY - rect.top; });
-        canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const rect = canvas.getBoundingClientRect(); const cx = e.clientX - rect.left, cy = e.clientY - rect.top; drawLine(lastX, lastY, cx, cy); lastX = cx; lastY = cy; });
-        canvas.addEventListener('mouseup', () => isDrawing = false);
-        canvas.addEventListener('mouseout', () => isDrawing = false);
-
-        canvas.addEventListener('touchstart', (e) => { if (!document.getElementById('draw-toggle').checked) return; e.preventDefault(); saveState(); isDrawing = true; const pos = getTouchPos(e); lastX = pos.x; lastY = pos.y; }, {passive: false});
-        canvas.addEventListener('touchmove', (e) => { if (!isDrawing) return; e.preventDefault(); const pos = getTouchPos(e); drawLine(lastX, lastY, pos.x, pos.y); lastX = pos.x; lastY = pos.y; }, {passive: false});
-        canvas.addEventListener('touchend', () => isDrawing = false);
-
-        function drawLine(x1, y1, x2, y2) {
-            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-            ctx.strokeStyle = 'red'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
-        }
-
-        function saveState() { history.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 20) history.shift(); }
-        function undoDrawing() { if (history.length > 0) ctx.putImageData(history.pop(), 0, 0); else ctx.clearRect(0, 0, canvas.width, canvas.height); }
-        function redraw() { ctx.clearRect(0, 0, canvas.width, canvas.height); history = []; }
+        window.onload = loadData;
     </script>
 </body>
 </html>
