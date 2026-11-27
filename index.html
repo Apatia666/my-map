@@ -16,6 +16,13 @@
             --border-color: rgba(255, 255, 255, 0.1);
         }
 
+        /* Темы профиля */
+        body.theme-blue { --accent-color: #3b82f6; }
+        body.theme-green { --accent-color: #10b981; }
+        body.theme-red { --accent-color: #ef4444; }
+        body.theme-purple { --accent-color: #8b5cf6; }
+        body.theme-gold { --accent-color: #f59e0b; }
+
         body, html {
             margin: 0; padding: 0; overflow: hidden;
             font-family: 'Montserrat', sans-serif;
@@ -32,46 +39,78 @@
             padding-bottom: 100px;
         }
 
+        /* Шапка профиля (цвет меняется через тему) */
         .profile-header {
             display: flex; align-items: center; justify-content: space-between;
-            background: #1f232b; padding: 10px 15px; border-radius: 20px;
-            margin-bottom: 10px; cursor: pointer;
+            background: var(--accent-color); padding: 12px 20px; border-radius: 20px;
+            margin-bottom: 10px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-        .profile-info { display: flex; align-items: center; gap: 10px; }
+        .profile-header:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+        
+        .profile-info { display: flex; align-items: center; gap: 12px; }
         .avatar {
-            width: 40px; height: 40px; border-radius: 50%;
-            background: url('https://i.pravatar.cc/100?img=11') center/cover;
+            width: 45px; height: 45px; border-radius: 50%;
+            background: #fff url('https://i.pravatar.cc/100?img=11') center/cover;
+            border: 2px solid rgba(255,255,255,0.5);
         }
-        .nickname { font-weight: 700; font-size: 16px; }
-        .tag { font-size: 12px; color: #888; }
-        .stats { display: flex; gap: 15px; font-weight: 700; }
-        .stat-item { display: flex; align-items: center; gap: 5px; }
-        .stat-icon { font-size: 18px; }
-
+        .nickname { font-weight: 800; font-size: 18px; }
+        .tag { font-size: 12px; color: rgba(255,255,255,0.7); }
+        .stats { display: flex; gap: 15px; font-weight: 800; font-size: 18px; }
+        
         /* Карточки меню */
         .menu-card {
             border-radius: 20px; padding: 20px; position: relative;
-            cursor: pointer; overflow: hidden; transition: transform 0.2s;
-            min-height: 100px; display: flex; flex-direction: column; justify-content: center;
+            cursor: pointer; overflow: hidden; transition: all 0.3s ease;
+            min-height: 90px; display: flex; flex-direction: column; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
-        .menu-card:active { transform: scale(0.98); }
+        /* Свечение при наведении на карточку */
+        .menu-card:hover { 
+            transform: translateY(-3px) scale(1.01); 
+            box-shadow: 0 0 20px rgba(255,255,255,0.2); 
+        }
         
-        .card-title { font-size: 24px; font-weight: 800; margin: 0 0 5px 0; text-transform: uppercase; font-style: italic; }
+        .card-title { font-size: 22px; font-weight: 800; margin: 0 0 5px 0; text-transform: uppercase; font-style: italic; z-index: 2; }
         .card-badge {
-            display: inline-block; padding: 4px 10px; border-radius: 20px;
-            font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.3);
-            width: fit-content;
+            display: inline-block; padding: 4px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3);
+            width: fit-content; z-index: 2;
+        }
+        .card-icon {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%) scale(1.5);
+            font-size: 40px; opacity: 0.9; z-index: 3; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
+        }
+
+        /* ФОНОВЫЕ УЗОРЫ (как на скрине) */
+        .card-purple { background: linear-gradient(135deg, #6d28d9, #a78bfa); }
+        .card-purple::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,20 Q30,10 50,20 T90,20 M20,50 Q40,30 60,50 T90,50 M10,80 Q30,60 50,80 T90,80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+            background-size: 150px; opacity: 0.5; z-index: 1;
+        }
+
+        .card-blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
+        .card-blue::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.15) 2px, transparent 2px);
+            background-size: 30px 30px; z-index: 1;
+        }
+
+        .card-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
+        .card-red::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M10,90 L30,50 L50,70 L70,30 L90,60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="6" stroke-linecap="round"/></svg>');
+            background-size: 120px; z-index: 1;
         }
 
         .card-gold { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; }
-        .card-purple { background: linear-gradient(135deg, #6d28d9, #a78bfa); }
-        .card-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
-        .card-blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
-
-        .card-icon {
-            position: absolute; right: 15px; bottom: 10px; font-size: 60px;
-            opacity: 0.8; transform: rotate(-10deg);
+        .card-gold::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="50" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">₽</text><text x="60" y="80" font-family="Arial" font-size="40" fill="rgba(0,0,0,0.1)">$</text></svg>');
+            background-size: 100px; z-index: 1;
         }
+        .card-gold .card-badge { background: rgba(0,0,0,0.5); color: #fff; }
 
         /* --- НИЖНЯЯ ПАНЕЛЬ --- */
         .bottom-nav {
@@ -79,14 +118,16 @@
             background: rgba(30, 35, 45, 0.95); backdrop-filter: blur(10px);
             border-radius: 25px; display: flex; justify-content: space-around;
             padding: 10px; border: 1px solid var(--border-color);
-            z-index: 50;
+            z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 3px;
-            color: #666; font-size: 10px; font-weight: 600; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            color: #888; font-size: 11px; font-weight: 600; cursor: pointer;
+            transition: 0.2s; padding: 5px 15px; border-radius: 15px;
         }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
         .nav-item.active { color: var(--accent-color); }
-        .nav-item span { font-size: 20px; }
+        .nav-item span { font-size: 22px; }
 
         /* --- ЭКРАНЫ ПРИЛОЖЕНИЯ --- */
         .screen {
@@ -102,10 +143,12 @@
         }
         .back-btn {
             background: rgba(255,255,255,0.1); border: none; color: white;
-            width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+            width: 45px; height: 45px; border-radius: 50%; font-size: 20px;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
         }
-        .screen-title { font-size: 20px; font-weight: 700; margin: 0; }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+        .screen-title { font-size: 20px; font-weight: 800; margin: 0; }
 
         /* Карта */
         #map-container {
@@ -124,11 +167,13 @@
             background: var(--panel-bg); border: 1px solid var(--border-color);
             border-radius: 16px; padding: 15px; text-align: center;
             display: flex; flex-direction: column; justify-content: space-between;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.3s ease;
         }
+        /* Свечение при наведении на товар */
         .shop-item:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            border-color: var(--accent-color);
         }
         .shop-item h4 { margin: 10px 0 5px 0; font-size: 15px; font-weight: 700; }
         .shop-item p { margin: 0 0 15px 0; color: var(--gold); font-weight: 700; font-size: 14px; }
@@ -137,8 +182,8 @@
             border-radius: 8px; width: 100%; cursor: pointer; font-weight: 700;
             font-family: 'Montserrat'; transition: 0.2s;
         }
-        .shop-item button:hover { background: var(--accent-hover); }
-        .shop-item button:disabled { background: #333; color: #666; cursor: not-allowed; }
+        .shop-item button:hover { background: var(--accent-hover); box-shadow: 0 0 10px var(--accent-color); }
+        .shop-item button:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; }
 
         /* Модалка */
         .modal {
@@ -154,16 +199,30 @@
             width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box;
             background: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
             color: white; border-radius: 8px; font-family: 'Montserrat'; font-size: 16px;
+            outline: none; transition: 0.2s;
         }
+        .input-field:focus { border-color: var(--accent-color); box-shadow: 0 0 10px rgba(59,130,246,0.3); }
         .action-btn {
             width: 100%; padding: 12px; background: var(--accent-color); color: white;
             border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px;
-            transition: 0.2s;
+            transition: 0.2s; margin-bottom: 10px;
         }
-        .action-btn:hover { background: var(--accent-hover); }
+        .action-btn:hover { background: var(--accent-hover); box-shadow: 0 0 10px var(--accent-color); }
+
+        /* Настройки */
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px solid var(--border-color);
+        }
+        .theme-btns { display: flex; gap: 10px; }
+        .theme-btn {
+            width: 30px; height: 30px; border-radius: 50%; border: 2px solid white;
+            cursor: pointer; transition: 0.2s;
+        }
+        .theme-btn:hover { transform: scale(1.2); }
     </style>
 </head>
-<body>
+<body class="theme-blue">
 
     <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="main-menu">
@@ -213,8 +272,49 @@
         <div class="nav-item" onclick="openLoginModal()">
             <span>👤</span> Профиль
         </div>
-        <div class="nav-item" onclick="alert('Скоро!')">
+        <div class="nav-item" onclick="openScreen('settings-screen')">
             <span>⚙️</span> Настройки
+        </div>
+    </div>
+
+    <!-- ЭКРАН: НАСТРОЙКИ -->
+    <div id="settings-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
+            <h2 class="screen-title">Настройки</h2>
+        </div>
+        <div class="content-area">
+            
+            <div class="setting-row">
+                <div>
+                    <h4 style="margin: 0 0 5px 0;">Цвет профиля</h4>
+                    <p style="margin: 0; font-size: 12px; color: #888;">Выбери цвет интерфейса</p>
+                </div>
+                <div class="theme-btns">
+                    <div class="theme-btn" style="background: #3b82f6;" onclick="changeTheme('theme-blue')"></div>
+                    <div class="theme-btn" style="background: #10b981;" onclick="changeTheme('theme-green')"></div>
+                    <div class="theme-btn" style="background: #ef4444;" onclick="changeTheme('theme-red')"></div>
+                    <div class="theme-btn" style="background: #8b5cf6;" onclick="changeTheme('theme-purple')"></div>
+                    <div class="theme-btn" style="background: #f59e0b;" onclick="changeTheme('theme-gold')"></div>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div style="width: 100%;">
+                    <h4 style="margin: 0 0 10px 0;">Изменить ник</h4>
+                    <input type="text" id="settings-nick-input" class="input-field" placeholder="Новый ник">
+                    <button class="action-btn" onclick="updateNickname()">Сохранить ник</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <h4 style="margin: 0 0 5px 0;">Музыка</h4>
+                    <p style="margin: 0; font-size: 12px; color: #888;">Фоновая музыка в приложении</p>
+                </div>
+                <button id="music-toggle-btn" class="action-btn" style="width: auto; padding: 10px 20px; margin: 0;" onclick="toggleMusic()">Включить</button>
+            </div>
+
         </div>
     </div>
 
@@ -249,7 +349,6 @@
         </div>
         <div class="content-area" style="text-align: center;">
             <p>Рейтинг игроков формируется в Телеграм-боте.</p>
-            <p style="color: #aaa; font-size: 12px;">Скоро здесь будет таблица лидеров!</p>
         </div>
     </div>
 
@@ -270,23 +369,32 @@
             </div>
             
             <input type="text" id="promo-input" class="input-field" placeholder="Введи промокод (например START-100)">
-            <button class="action-btn" style="margin-bottom: 10px;" onclick="redeemPromo()">Активировать</button>
+            <button class="action-btn" onclick="redeemPromo()">Активировать</button>
             
             <p style="font-size: 12px; color: #aaa; text-align: center;">Купленные НФТ: <span id="modal-nfts" style="color: white;">нет</span></p>
             
-            <button class="action-btn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; margin-top: 10px;" onclick="resetProfile()">Сбросить прогресс</button>
+            <button class="action-btn" style="background: transparent; color: #ef4444; border: 1px solid #ef4444;" onclick="resetProfile()">Сбросить прогресс</button>
         </div>
         
-        <button class="action-btn" style="background: transparent; color: white; margin-top: 10px; border: 1px solid white;" onclick="closeModal('login-modal')">Закрыть</button>
+        <button class="action-btn" style="background: transparent; color: white; border: 1px solid white;" onclick="closeModal('login-modal')">Закрыть</button>
     </div>
+
+    <!-- АУДИО -->
+    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" loop></audio>
 
     <script>
         // --- ДАННЫЕ ---
         let userData = { nickname: null, xp: 0, nfts: [], usedPromos: [] };
+        let musicPlaying = false;
 
         function loadData() {
             let saved = localStorage.getItem('rp_app_data');
             if (saved) userData = JSON.parse(saved);
+            
+            // Загрузка темы
+            let savedTheme = localStorage.getItem('rp_app_theme');
+            if (savedTheme) document.body.className = savedTheme;
+
             updateUI();
         }
         function saveData() { localStorage.setItem('rp_app_data', JSON.stringify(userData)); }
@@ -295,6 +403,7 @@
             if (userData.nickname) {
                 document.getElementById('ui-nickname').innerText = userData.nickname;
                 document.getElementById('ui-tag').innerText = '@' + userData.nickname.toLowerCase();
+                document.getElementById('settings-nick-input').value = userData.nickname;
             } else {
                 document.getElementById('ui-nickname').innerText = "Гость";
                 document.getElementById('ui-tag').innerText = "@войти";
@@ -315,11 +424,20 @@
             }
         }
 
+        // Вход
         function loginUser() {
             let nick = document.getElementById('nickname-input').value.trim();
             if (nick.length < 3) { alert('Ник должен быть длиннее 3 символов!'); return; }
             userData.nickname = nick;
             saveData(); updateUI(); closeModal('login-modal');
+        }
+
+        function updateNickname() {
+            let newNick = document.getElementById('settings-nick-input').value.trim();
+            if (newNick.length < 3) { alert('Ник слишком короткий!'); return; }
+            userData.nickname = newNick;
+            saveData(); updateUI(); alert('Ник изменен!');
+            closeScreen('settings-screen');
         }
 
         function resetProfile() {
@@ -329,6 +447,7 @@
             }
         }
 
+        // Промокоды
         function redeemPromo() {
             let code = document.getElementById('promo-input').value.trim().toUpperCase();
             if (!code) return;
@@ -340,7 +459,28 @@
             } else { alert('Неверный код.'); }
         }
 
-        // --- МАГАЗИН (С КАРТИНКАМИ) ---
+        // --- НАСТРОЙКИ ---
+        function changeTheme(themeName) {
+            document.body.className = themeName;
+            localStorage.setItem('rp_app_theme', themeName);
+        }
+
+        function toggleMusic() {
+            let audio = document.getElementById('bg-music');
+            let btn = document.getElementById('music-toggle-btn');
+            if (musicPlaying) {
+                audio.pause();
+                btn.innerText = 'Включить';
+                btn.style.background = 'var(--accent-color)';
+            } else {
+                audio.play().catch(e => alert('Браузер заблокировал музыку. Нажми еще раз.'));
+                btn.innerText = 'Выключить';
+                btn.style.background = '#ef4444';
+            }
+            musicPlaying = !musicPlaying;
+        }
+
+        // --- МАГАЗИН ---
         const shopCatalog = [
             { id: 1, name: 'Негеция', price: 50, img: 'negecia.png' }, 
             { id: 2, name: 'Ярландия', price: 60, img: 'yarladia.png' },
