@@ -1,263 +1,518 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Мое Приложение Карта</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #0d1117;
-            --panel-bg: #161b22;
-            --text-color: #ffffff;
-            --accent-color: #3b82f6;
-            --accent-hover: #2563eb;
-            --gold: #fbbf24;
-            --border-color: rgba(255, 255, 255, 0.1);
-        }
-        body.theme-blue { --accent-color: #3b82f6; }
-        body.theme-green { --accent-color: #10b981; }
-        body.theme-red { --accent-color: #ef4444; }
-        body.theme-purple { --accent-color: #8b5cf6; }
-        body.theme-gold { --accent-color: #f59e0b; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RP WORLD — Шпион РП</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-color:#0d1117; --panel-bg:#161b22; --text-color:#fff;
+  --accent-color:#3b82f6; --accent-hover:#2563eb;
+  --gold:#fbbf24; --border-color:rgba(255,255,255,.1);
+}
+body.theme-blue{--accent-color:#3b82f6;}
+body.theme-green{--accent-color:#10b981;}
+body.theme-red{--accent-color:#ef4444;}
+body.theme-purple{--accent-color:#8b5cf6;}
+body.theme-gold{--accent-color:#f59e0b;}
 
-        body, html {
-            margin: 0; padding: 0; overflow: hidden;
-            font-family: 'Montserrat', sans-serif;
-            background-color: var(--bg-color); color: var(--text-color);
-            height: 100%; width: 100%; user-select: none;
-        }
+*{box-sizing:border-box;}
+body,html{
+  margin:0;padding:0;overflow:hidden;
+  font-family:'Montserrat',sans-serif;
+  background:var(--bg-color);color:var(--text-color);
+  height:100%;width:100%;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
 
-        /* ... (Твой CSS оставляем без изменений) ... */
-        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 40; display: none; flex-direction: column; }
-        .screen.active { display: flex; }
-        .screen-header { display: flex; align-items: center; padding: 15px; gap: 15px; background: var(--panel-bg); border-bottom: 1px solid var(--border-color); z-index: 10; }
-        .back-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        .screen-title { font-size: 20px; font-weight: 800; margin: 0; }
-        #main-menu { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow-y: auto; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 15px; padding-bottom: 100px; }
-        .profile-header { display: flex; align-items: center; justify-content: space-between; background: var(--accent-color); padding: 12px 20px; border-radius: 20px; margin-bottom: 10px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        .profile-info { display: flex; align-items: center; gap: 12px; }
-        .avatar { width: 45px; height: 45px; border-radius: 50%; background: #fff center/cover; border: 2px solid rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; font-size: 24px; }
-        .nickname { font-weight: 800; font-size: 18px; }
-        .tag { font-size: 12px; color: rgba(255,255,255,0.7); }
-        .stats { display: flex; gap: 5px; font-weight: 800; font-size: 18px; align-items: center; }
-        .menu-card { border-radius: 20px; padding: 20px; position: relative; cursor: pointer; overflow: hidden; transition: all 0.3s ease; min-height: 90px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-        .card-title { font-size: 22px; font-weight: 800; margin: 0 0 5px 0; text-transform: uppercase; font-style: italic; z-index: 2; }
-        .card-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3); width: fit-content; z-index: 2; }
-        .card-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%) scale(1.5); font-size: 40px; opacity: 0.9; z-index: 3; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); }
-        .card-purple { background: linear-gradient(135deg, #6d28d9, #a78bfa); }
-        .card-blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
-        .card-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
-        .card-gold { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; }
-        .bottom-nav { position: absolute; bottom: 15px; left: 15px; right: 15px; background: rgba(30, 35, 45, 0.95); backdrop-filter: blur(10px); border-radius: 25px; display: flex; justify-content: space-around; padding: 10px; border: 1px solid var(--border-color); z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #888; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; padding: 5px 15px; border-radius: 15px; }
-        .nav-item.active { color: var(--accent-color); }
-        .nav-item span { font-size: 22px; }
-        
-        .profile-cover { height: 220px; background: var(--accent-color); position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; font-size: 24px; opacity: 0.3; padding: 10px; gap: 10px; }
-        .profile-avatar-large { width: 100px; height: 100px; border-radius: 50%; background: #fff; border: 4px solid var(--bg-color); position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; font-size: 50px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 5; }
-        .profile-content { margin-top: 60px; padding: 20px; text-align: center; }
-        .profile-balance { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 15px; padding: 15px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
-        .profile-balance p { margin: 0; font-size: 24px; font-weight: 800; color: var(--gold); }
-        .nft-item { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: glow 2s infinite; }
-        .nft-item img { width: 60px; height: 60px; object-fit: contain; }
-        
-        .content-area { padding: 20px; overflow-y: auto; flex-grow: 1; }
-        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px; }
-        .input-field { width: 100%; padding: 12px; margin-bottom: 15px; box-sizing: border-box; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; border-radius: 8px; font-family: 'Montserrat'; font-size: 16px; outline: none; }
-        .action-btn { width: 100%; padding: 12px; background: var(--accent-color); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 16px; transition: 0.2s; margin-bottom: 10px; }
-        .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .shop-item { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease; }
-        .shop-item button { background: var(--accent-color); color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 700; }
-        .rating-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
-        .rating-tab { background: var(--panel-bg); border: 1px solid var(--border-color); padding: 8px 15px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-weight: 600; }
-        .rating-tab.active { background: var(--accent-color); border-color: var(--accent-color); }
-        .rating-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: var(--panel-bg); border-radius: 10px; margin-bottom: 8px; }
-    </style>
+/* Анимации */
+@keyframes glow{
+  0%,100%{box-shadow:0 0 5px rgba(251,191,36,.4),0 0 10px rgba(251,191,36,.2);}
+  50%{box-shadow:0 0 20px rgba(251,191,36,.9),0 0 35px rgba(251,191,36,.5);}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+@keyframes shine{
+  0%{background-position:-200% center;}
+  100%{background-position:200% center;}
+}
+
+/* Экраны */
+.screen{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:var(--bg-color);z-index:40;display:none;flex-direction:column;
+  animation:slideIn .3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.screen.active{display:flex;}
+.screen-header{
+  display:flex;align-items:center;padding:15px;gap:15px;
+  background:var(--panel-bg);border-bottom:1px solid var(--border-color);z-index:10;
+}
+.back-btn{
+  background:rgba(255,255,255,.1);border:none;color:#fff;
+  width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.back-btn:hover{background:var(--accent-color);transform:scale(1.05);}
+.screen-title{font-size:20px;font-weight:800;margin:0;}
+
+/* Главное меню */
+#main-menu{
+  position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;
+  padding:20px;display:flex;flex-direction:column;gap:15px;padding-bottom:110px;
+}
+.profile-header{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--accent-color);padding:12px 20px;border-radius:20px;
+  margin-bottom:10px;cursor:pointer;transition:.3s;
+  box-shadow:0 4px 15px rgba(0,0,0,.3);
+}
+.profile-header:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.5);}
+.profile-info{display:flex;align-items:center;gap:12px;}
+.avatar{
+  width:45px;height:45px;border-radius:50%;background:#fff center/cover;
+  border:2px solid rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.nickname{font-weight:800;font-size:18px;}
+.tag{font-size:12px;color:rgba(255,255,255,.7);}
+.stats{display:flex;gap:5px;font-weight:800;font-size:18px;align-items:center;}
+
+.menu-card{
+  border-radius:20px;padding:20px;position:relative;cursor:pointer;
+  overflow:hidden;transition:all .3s ease;min-height:90px;
+  display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+.menu-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 12px 30px rgba(0,0,0,.5);}
+.menu-card::after{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  transition:.5s;
+}
+.menu-card:hover::after{left:100%;}
+.card-title{font-size:22px;font-weight:800;margin:0 0 5px;text-transform:uppercase;font-style:italic;z-index:2;}
+.card-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(0,0,0,.3);width:fit-content;z-index:2;}
+.card-icon{
+  position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);
+  font-size:40px;opacity:.9;z-index:3;filter:drop-shadow(0 0 5px rgba(0,0,0,.5));
+  transition:.3s;
+}
+.menu-card:hover .card-icon{transform:translateY(-50%) scale(1.8) rotate(10deg);}
+.card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);}
+.card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
+.card-red{background:linear-gradient(135deg,#be123c,#f43f5e);}
+.card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
+
+/* Нижнее меню */
+.bottom-nav{
+  position:absolute;bottom:15px;left:15px;right:15px;
+  background:rgba(30,35,45,.95);backdrop-filter:blur(10px);
+  border-radius:25px;display:flex;justify-content:space-around;padding:10px;
+  border:1px solid var(--border-color);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  color:#888;font-size:11px;font-weight:600;cursor:pointer;
+  transition:.2s;padding:5px 15px;border-radius:15px;
+}
+.nav-item:hover{color:#fff;}
+.nav-item.active{color:var(--accent-color);}
+.nav-item span{font-size:22px;}
+
+/* Профиль */
+.profile-cover{
+  height:220px;background:var(--accent-color);position:relative;overflow:hidden;
+  display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;
+  font-size:24px;opacity:.3;padding:10px;gap:10px;
+}
+.profile-avatar-large{
+  width:100px;height:100px;border-radius:50%;background:#fff;
+  border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;
+  transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+  font-size:50px;box-shadow:0 5px 15px rgba(0,0,0,.5);z-index:5;
+}
+.profile-content{margin-top:60px;padding:20px;text-align:center;}
+.profile-balance{
+  background:var(--panel-bg);border:1px solid var(--border-color);
+  border-radius:15px;padding:15px;margin:20px 0;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
+.nft-item{
+  background:var(--panel-bg);border:1px solid var(--border-color);
+  border-radius:12px;padding:10px;display:flex;flex-direction:column;
+  align-items:center;gap:10px;animation:glow 2s infinite;
+}
+.nft-item img{width:60px;height:60px;object-fit:contain;}
+
+/* Контент и настройки */
+.content-area{padding:20px;overflow-y:auto;flex-grow:1;}
+.setting-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:15px 0;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:10px;
+}
+.input-field{
+  width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);
+  border:1px solid var(--border-color);color:#fff;border-radius:8px;
+  font-family:'Montserrat';font-size:16px;outline:none;
+}
+.action-btn{
+  width:100%;padding:12px;background:var(--accent-color);color:#fff;
+  border:none;border-radius:8px;font-weight:700;cursor:pointer;
+  font-size:16px;transition:.2s;margin-bottom:10px;
+}
+.action-btn:hover{background:var(--accent-hover);transform:translateY(-1px);}
+
+/* Магазин */
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.shop-item{
+  background:var(--panel-bg);border:1px solid var(--border-color);
+  border-radius:16px;padding:15px;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:all .3s ease;position:relative;overflow:hidden;
+}
+.shop-item:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
+.shop-item .nft-preview{
+  font-size:50px;margin:10px 0;animation:float 3s ease-in-out infinite;
+}
+.shop-item button{
+  background:var(--accent-color);color:#fff;border:none;padding:10px;
+  border-radius:8px;width:100%;cursor:pointer;font-weight:700;
+  transition:.2s;
+}
+.shop-item button:hover{background:var(--gold);color:#000;}
+
+/* Рейтинги */
+.rating-tabs{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px;}
+.rating-tab{
+  background:var(--panel-bg);border:1px solid var(--border-color);
+  padding:8px 15px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600;
+  transition:.2s;
+}
+.rating-tab:hover{border-color:var(--accent-color);}
+.rating-tab.active{background:var(--accent-color);border-color:var(--accent-color);}
+.rating-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 15px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;
+  transition:.2s;
+}
+.rating-item:hover{transform:translateX(5px);background:#1f2530;}
+.rating-item .rank{font-weight:800;color:var(--gold);min-width:35px;}
+.rating-item .name{flex:1;margin-left:10px;font-weight:600;}
+.rating-item .value{color:var(--accent-color);font-weight:700;}
+
+/* Карта с зумом */
+#map-wrap{
+  flex-grow:1;overflow:hidden;position:relative;
+  background:#0a0e14;display:flex;align-items:center;justify-content:center;
+  touch-action:none;cursor:grab;
+}
+#map-wrap:active{cursor:grabbing;}
+#map-stage{
+  position:relative;transform-origin:0 0;transition:transform .1s linear;
+  will-change:transform;
+}
+#map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
+.country-overlay{
+  position:absolute;pointer-events:none;user-select:none;
+  transition:transform .3s ease, filter .3s ease;
+}
+.country-overlay:hover{filter:drop-shadow(0 0 10px rgba(255,255,255,.8));}
+.map-controls{
+  position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;
+}
+.map-btn{
+  width:50px;height:50px;border-radius:50%;border:none;
+  background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;
+  cursor:pointer;backdrop-filter:blur(10px);
+  border:1px solid var(--border-color);transition:.2s;
+}
+.map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
+
+/* Скроллбар */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-color);}
+
+/* Мобильная адаптация */
+@media (max-width:480px){
+  .card-title{font-size:18px;}
+  .shop-grid{grid-template-columns:1fr;}
+  .profile-cover{height:160px;}
+  .profile-avatar-large{width:85px;height:85px;font-size:42px;}
+}
+</style>
 </head>
 <body class="theme-blue">
 
-    <div id="main-menu">
-        <div class="profile-header hover-sound" onclick="openScreen('profile-screen')">
-            <div class="profile-info">
-                <div class="avatar" id="ui-avatar">👤</div>
-                <div>
-                    <div class="nickname" id="ui-nickname">Загрузка...</div>
-                    <div class="tag" id="ui-tag">@telegram</div>
-                </div>
-            </div>
-            <div class="stats">
-                <div class="stat-item">🪙 <span id="ui-xp">0</span></div>
-            </div>
-        </div>
-
-        <!-- Карточки -->
-        <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
-            <h2 class="card-title">НФТ СТРАН</h2>
-            <div class="card-icon">🗺️</div>
-        </div>
-        <div class="menu-card card-blue" onclick="openScreen('map-screen')">
-            <h2 class="card-title">КАРТА МИРА</h2>
-            <div class="card-icon">🌍</div>
-        </div>
-        <div class="menu-card card-red" onclick="openScreen('rating-screen')">
-            <h2 class="card-title">РЕЙТИНГИ</h2>
-            <div class="card-icon">🏆</div>
-        </div>
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="main-menu">
+  <div class="profile-header" onclick="openScreen('profile-screen')">
+    <div class="profile-info">
+      <div class="avatar" id="ui-avatar">👤</div>
+      <div>
+        <div class="nickname" id="ui-nickname">Загрузка...</div>
+        <div class="tag" id="ui-tag">@telegram</div>
+      </div>
     </div>
-
-    <div class="bottom-nav">
-        <div class="nav-item active" onclick="closeAllScreens()"><span>🏠</span> Главная</div>
-        <div class="nav-item" onclick="openScreen('profile-screen')"><span>👤</span> Профиль</div>
-        <div class="nav-item" onclick="openScreen('settings-screen')"><span>⚙️</span> Настройки</div>
+    <div class="stats">
+      <div class="stat-item">🪙 <span id="ui-xp">0</span></div>
     </div>
+  </div>
 
-    <!-- Профиль -->
-    <div id="profile-screen" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('profile-screen')">←</button>
-            <h2 class="screen-title">Профиль</h2>
-        </div>
-        <div style="flex-grow: 1; overflow-y: auto;">
-            <div class="profile-cover" id="profile-bg"></div>
-            <div class="profile-avatar-large" id="profile-avatar">👤</div>
-            <div class="profile-content">
-                <h2 id="profile-name">Загрузка...</h2>
-                <div class="profile-balance">
-                    <h3>Мой баланс</h3>
-                    <p>🪙 <span id="profile-xp">0</span></p>
-                </div>
-                <div id="nft-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;">
-                    <p style="color: #666; font-size: 12px; grid-column: span 2;">Пока пусто</p>
-                </div>
-            </div>
-        </div>
+  <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
+    <h2 class="card-title">НФТ СТРАН</h2>
+    <span class="card-badge">Магазин</span>
+    <div class="card-icon">🗺️</div>
+  </div>
+  <div class="menu-card card-blue" onclick="openScreen('map-screen')">
+    <h2 class="card-title">КАРТА МИРА</h2>
+    <span class="card-badge">Интерактив</span>
+    <div class="card-icon">🌍</div>
+  </div>
+  <div class="menu-card card-red" onclick="openScreen('rating-screen')">
+    <h2 class="card-title">РЕЙТИНГИ</h2>
+    <span class="card-badge">Топ игроков</span>
+    <div class="card-icon">🏆</div>
+  </div>
+  <div class="menu-card card-gold" onclick="openScreen('settings-screen')">
+    <h2 class="card-title">НАСТРОЙКИ</h2>
+    <span class="card-badge">Персонализация</span>
+    <div class="card-icon">⚙️</div>
+  </div>
+</div>
+
+<!-- НИЖНЕЕ МЕНЮ -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-nav="main" onclick="closeAllScreens()"><span>🏠</span>Главная</div>
+  <div class="nav-item" data-nav="profile" onclick="openScreen('profile-screen')"><span>👤</span>Профиль</div>
+  <div class="nav-item" data-nav="settings" onclick="openScreen('settings-screen')"><span>⚙️</span>Настройки</div>
+</div>
+
+<!-- ЭКРАН: ПРОФИЛЬ -->
+<div id="profile-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="closeScreen('profile-screen')">←</button>
+    <h2 class="screen-title">Профиль</h2>
+  </div>
+  <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
+    <div class="profile-cover" id="profile-bg"></div>
+    <div class="profile-avatar-large" id="profile-avatar">👤</div>
+    <div class="profile-content">
+      <h2 id="profile-name">Загрузка...</h2>
+      <p id="profile-tag" style="color:#888;margin-top:-8px;">@telegram</p>
+      <div class="profile-balance">
+        <h3 style="margin:0;">Мой баланс</h3>
+        <p>🪙 <span id="profile-xp">0</span></p>
+      </div>
+      <div class="profile-balance" style="margin-top:-10px;">
+        <h3 style="margin:0;">Сообщений</h3>
+        <p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p>
+      </div>
+      <h3 style="text-align:left;margin-top:20px;">Мои НФТ</h3>
+      <div id="nft-container" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;">
+        <p style="color:#666;font-size:12px;grid-column:span 2;">Пока пусто</p>
+      </div>
     </div>
+  </div>
+</div>
 
-    <!-- Карта -->
-    <div id="map-screen" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
-            <h2 class="screen-title">Карта Мира</h2>
-        </div>
-        <div style="flex-grow: 1; display: flex; align-items: center; justify-content: center;">
-            <img src="map.jpg" style="max-width: 100%; max-height: 100%;">
-        </div>
+<!-- ЭКРАН: КАРТА -->
+<div id="map-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
+    <h2 class="screen-title">Карта Мира</h2>
+  </div>
+  <div id="map-wrap">
+    <div id="map-stage">
+      <img src="map.jpg" id="map-img" alt="Карта">
+      <img src="pink_country.png"  class="country-overlay" style="left:22%;top:30%;width:12%;">
+      <img src="blue_country.png"  class="country-overlay" style="left:45%;top:25%;width:14%;">
+      <img src="yellow_country.png" class="country-overlay" style="left:65%;top:45%;width:13%;">
     </div>
-
-    <!-- Магазин -->
-    <div id="shop-screen" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
-            <h2 class="screen-title">НФТ Стран</h2>
-        </div>
-        <div class="content-area">
-            <div class="shop-grid" id="shop-items-container"></div>
-        </div>
+    <div class="map-controls">
+      <button class="map-btn" onclick="zoomMap(1.2)">+</button>
+      <button class="map-btn" onclick="zoomMap(0.8)">−</button>
+      <button class="map-btn" onclick="resetMap()" style="font-size:14px;">⟲</button>
     </div>
+  </div>
+</div>
 
-    <!-- Рейтинги -->
-    <div id="rating-screen" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
-            <h2 class="screen-title">Рейтинги</h2>
-        </div>
-        <div class="content-area">
-            <div class="rating-tabs">
-                <div class="rating-tab active">ВВП</div>
-                <div class="rating-tab">Население</div>
-            </div>
-            <div class="rating-item"><div class="rank">#1</div><div class="name">Люменария</div><div class="value">$38,6 трлн</div></div>
-            <div class="rating-item"><div class="rank">#2</div><div class="name">Аустра</div><div class="value">$27,5 трлн</div></div>
-        </div>
+<!-- ЭКРАН: МАГАЗИН -->
+<div id="shop-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
+    <h2 class="screen-title">НФТ Стран</h2>
+  </div>
+  <div class="content-area">
+    <div class="shop-grid" id="shop-items-container"></div>
+  </div>
+</div>
+
+<!-- ЭКРАН: РЕЙТИНГИ -->
+<div id="rating-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
+    <h2 class="screen-title">Рейтинги</h2>
+  </div>
+  <div class="content-area">
+    <div class="rating-tabs">
+      <div class="rating-tab active" onclick="switchRating('xp',this)">По очкам</div>
+      <div class="rating-tab" onclick="switchRating('count',this)">По сообщениям</div>
     </div>
-
-    <!-- Настройки -->
-    <div id="settings-screen" class="screen">
-        <div class="screen-header">
-            <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
-            <h2 class="screen-title">Настройки</h2>
-        </div>
-        <div class="content-area">
-            <div class="setting-row">
-                <h4>Язык</h4>
-                <select class="input-field" style="width: auto;"><option>Русский</option></select>
-            </div>
-            <div class="setting-row">
-                <h4>Цвет профиля</h4>
-                <div style="display: flex; gap: 10px;">
-                    <div style="width: 30px; height: 30px; border-radius: 50%; background: #3b82f6; cursor: pointer;" onclick="document.body.className='theme-blue'"></div>
-                    <div style="width: 30px; height: 30px; border-radius: 50%; background: #10b981; cursor: pointer;" onclick="document.body.className='theme-green'"></div>
-                    <div style="width: 30px; height: 30px; border-radius: 50%; background: #ef4444; cursor: pointer;" onclick="document.body.className='theme-red'"></div>
-                </div>
-            </div>
-        </div>
+    <div id="rating-list">
+      <p style="color:#666;">Загрузка...</p>
     </div>
+  </div>
+</div>
 
-    <script>
-        // --- ПОЛУЧАЕМ ДАННЫЕ ИЗ ТЕЛЕГРАМА ---
-        // Телеграм автоматически передает данные игрока, когда сайт открывается внутри него.
-        const tg = window.Telegram.WebApp;
-        tg.expand(); // Разворачиваем на весь экран
-        
-        let userId = "5137746738"; // Дефолтный ID для теста (если зайти с ПК)
-        let username = "Тестовый Игрок";
+<!-- ЭКРАН: НАСТРОЙКИ -->
+<div id="settings-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
+    <h2 class="screen-title">Настройки</h2>
+  </div>
+  <div class="content-area">
+    <div class="setting-row">
+      <h4>Язык</h4>
+      <select class="input-field" style="width:auto;margin:0;"><option>Русский</option></select>
+    </div>
+    <div class="setting-row">
+      <h4>Цвет профиля</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="width:34px;height:34px;border-radius:50%;background:#3b82f6;cursor:pointer;border:2px solid #fff;" onclick="setTheme('theme-blue',this)"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#10b981;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-green',this)"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#ef4444;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-red',this)"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#8b5cf6;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-purple',this)"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#f59e0b;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-gold',this)"></div>
+      </div>
+    </div>
+    <button class="action-btn" style="margin-top:20px;" onclick="alert('Правила: https://telegra.ph/Pravila-gruppy-RP-WORLD-08-18')">📜 Правила проекта</button>
+    <button class="action-btn" onclick="refreshData()">🔄 Обновить данные</button>
+  </div>
+</div>
 
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            // Если зашли через Телеграм
-            userId = tg.initDataUnsafe.user.id;
-            username = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name;
-        }
+<script>
+/* =====================================================
+   1. КОНФИГ
+   ===================================================== */
+const API_BASE = 'http://127.0.0.1:8080'; // когда перенесём бота — заменим на https://твой-домен
+let userId   = null;
+let username = 'Игрок';
+let userData = { username:'Игрок', xp:0, count:0 };
 
-        // --- ФУНКЦИЯ СВЯЗИ С PYTHON-СЕРВЕРОМ ---
-        async function loadUserData() {
-            // Стучимся на наш локальный сервер (порт 8080)
-            // ВАЖНО: Пока сервер работает на твоем ПК, он доступен только по адресу 127.0.0.1 или localhost.
-            // Если сайт на GitHub, он не сможет достучаться до твоего ПК. 
-            // Пока мы тестируем это локально!
-            try {
-                const response = await fetch(`http://127.0.0.1:8080/api/get_user?id=${userId}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    
-                    // Обновляем интерфейс данными из базы
-                    document.getElementById('ui-nickname').innerText = data.username;
-                    document.getElementById('ui-xp').innerText = data.xp;
-                    document.getElementById('profile-name').innerText = data.username;
-                    document.getElementById('profile-xp').innerText = data.xp;
-                    
-                    document.getElementById('ui-tag').innerText = '@' + data.username;
-                } else {
-                    console.log("Игрок не найден в базе (напиши боту в ЛС, чтобы создать профиль).");
-                }
-            } catch (error) {
-                console.error("Ошибка связи с сервером:", error);
-                // Если сервер недоступен (ты зашел с GitHub), показываем заглушку
-                document.getElementById('ui-nickname').innerText = username;
-                document.getElementById('ui-tag').innerText = "@нет_связи_с_сервером";
-            }
-        }
+/* =====================================================
+   2. ИНИЦИАЛИЗАЦИЯ TELEGRAM (безопасно)
+   ===================================================== */
+try {
+  if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      userId   = tg.initDataUnsafe.user.id;
+      username = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
+    }
+  }
+} catch(e){ console.log('Не в Telegram, ок'); }
 
-        // Запускаем загрузку данных при открытии
-        window.onload = loadUserData;
+// Если не в Telegram — берём id из URL ?id=..., иначе из localStorage, иначе демо
+const urlParams = new URLSearchParams(location.search);
+if (!userId) userId = urlParams.get('id') || localStorage.getItem('rp_user_id') || '5137746738';
+localStorage.setItem('rp_user_id', userId);
 
-        // --- НАВИГАЦИЯ ---
-        function openScreen(screenId) { document.getElementById(screenId).classList.add('active'); }
-        function closeScreen(screenId) { document.getElementById(screenId).classList.remove('active'); }
-        function closeAllScreens() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
+/* =====================================================
+   3. ЗАГРУЗКА ДАННЫХ
+   ===================================================== */
+async function loadUserData() {
+  try {
+    const r = await fetch(`${API_BASE}/api/get_user?id=${userId}`);
+    if (r.ok) {
+      const data = await r.json();
+      userData = data;
+      renderUser(data);
+    } else {
+      renderOffline();
+    }
+  } catch (err) {
+    console.warn('API недоступен:', err);
+    renderOffline();
+  }
+}
 
-        // Отрисовка фона в профиле (эмодзи)
-        let bgContainer = document.getElementById('profile-bg');
-        for(let i=0; i<40; i++) { let span = document.createElement('span'); span.innerText = '🌌'; bgContainer.appendChild(span); }
+function renderUser(data){
+  document.getElementById('ui-nickname').innerText   = data.username;
+  document.getElementById('ui-xp').innerText         = data.xp;
+  document.getElementById('ui-tag').innerText        = '@' + data.username;
+  document.getElementById('profile-name').innerText  = data.username;
+  document.getElementById('profile-tag').innerText   = '@' + data.username;
+  document.getElementById('profile-xp').innerText    = data.xp;
+  document.getElementById('profile-count').innerText = data.count;
+  document.getElementById('profile-avatar').innerText = emojiFor(data.username);
+}
 
-        // Магазин (пока просто визуал, данные о покупках надо будет тоже через сервер делать)
-        const shopCatalog = [
-            { id: 1, name: 'Люменария', price: 50 }, { id: 2, name: 'Негеция', price: 60 }, { id: 3, name: 'Ярландия', price: 70 }
-        ];
-        let shopContainer = document.getElementById('shop-items-container');
-        shopCatalog.forEach(item => {
-            shopContainer.innerHTML += `<div class="shop-item"><h4>${item.name}</h4><p style="color:#fbbf24; font-weight:bold; margin: 10px 0;">${item.price} 🪙</p><button>Купить</button></div>`;
-        });
-    </script>
-</body>
-</html>
+function renderOffline(){
+  document.getElementById('ui-nickname').innerText    = username;
+  document.getElementById('ui-tag').innerText         = '@' + username + ' (демо)';
+  document.getElementById('profile-name').innerText   = username;
+  document.getElementById('profile-xp').innerText     = '0';
+  document.getElementById('profile-count').innerText  = '0';
+  document.getElementById('profile-avatar').innerText = emojiFor(username);
+  console.warn('Сервер бота недоступен — открывай index.html локально или запусти bot.py');
+}
+
+function emojiFor(name){
+  const pool = ['🕵️','🐺','🦅','🐉','🦊','🐻','🦁','🐯','👽','🥷','🎩','🧙'];
+  let h = 0; for (let c of (name||'x')) h = (h*31 + c.charCodeAt(0))|0;
+  return pool[Math.abs(h) % pool.length];
+}
+
+/* =====================================================
+   4. НАВИГАЦИЯ
+   ===================================================== */
+function openScreen(id){
+  closeAllScreens();
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if (id==='profile-screen') document.querySelector('[data-nav="profile"]').classList.add('active');
+  if (id==='settings-screen') document.querySelector('[data-nav="settings"]').classList.add('active');
+}
+function closeScreen(id){ document.getElementById(id).classList.remove('active'); }
+function closeAllScreens(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('[data-nav="main"]').classList.add('active');
+}
+
+/* =====================================================
+   5. ФОН ПРОФИЛЯ (эмодзи)
+   ===================================================== */
+(function fillProfileBg(){
+  const bg = document.getElementById('profile-bg');
+  const icons = ['🌌','⭐','🌙','✨','🪐'];
+  for (let i=0;i<60;i++){
+    const s = document.createElement('span');
+    s.innerText = icons[i % icons.length];
+    bg.appendChild(s);
+  }
+})();
+
+/* =====================================================
+   6. МАГАЗИН НФТ
+   ===================================================== */
+const shopCatalog = [
+  { id:1, name:'Люменария', price:50,  emoji:'🏙️' },
+  { id:2, name:'Негеция',   price:60,  emoji:'🏔️' },
+  { id:3, name:'Ярландия',  price:70,  emoji:'🏝️' },
+  { id:4, name:'Аустра',    price:80,  emoji:'🌋' },
+  { id:5, name:'Драккар',   price:100, emoji:'🐉' },
+  { id:6, name:'Нордвик',   price:120, emoji:'❄️' }
+];
+
+(function renderShop(){
+  const box = document.getElementById('shop-items
