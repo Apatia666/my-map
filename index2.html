@@ -6,27 +6,11 @@
 <title>RP WORLD — Шпион РП</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg-color:#0d1117; --panel-bg:#161b22; --text-color:#fff;
-  --accent-color:#3b82f6; --accent-hover:#2563eb;
-  --gold:#fbbf24; --border-color:rgba(255,255,255,.1);
-}
-body.theme-blue{--accent-color:#3b82f6;}
-body.theme-green{--accent-color:#10b981;}
-body.theme-red{--accent-color:#ef4444;}
-body.theme-purple{--accent-color:#8b5cf6;}
-body.theme-gold{--accent-color:#f59e0b;}
-
+:root{ --bg-color:#0d1117; --panel-bg:#161b22; --text-color:#fff; --accent-color:#3b82f6; --accent-hover:#2563eb; --gold:#fbbf24; --border-color:rgba(255,255,255,.1); }
+body.theme-blue{--accent-color:#3b82f6;} body.theme-green{--accent-color:#10b981;} body.theme-red{--accent-color:#ef4444;} body.theme-purple{--accent-color:#8b5cf6;} body.theme-gold{--accent-color:#f59e0b;}
 *{box-sizing:border-box;}
-body,html{
-  margin:0;padding:0;overflow:hidden;
-  font-family:'Montserrat',sans-serif;
-  background:var(--bg-color);color:var(--text-color);
-  height:100%;width:100%;user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
-
-@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(251,191,36,.4),0 0 10px rgba(251,191,36,.2);}50%{box-shadow:0 0 20px rgba(251,191,36,.9),0 0 35px rgba(251,191,36,.5);}}
+body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-serif; background:var(--bg-color);color:var(--text-color); height:100%;width:100%;user-select:none; -webkit-tap-highlight-color:transparent; }
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(251,191,36,.4);}50%{box-shadow:0 0 20px rgba(251,191,36,.9);}}
 @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 
 .screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:40;display:none;flex-direction:column;animation:slideIn .3s ease;}
@@ -34,39 +18,37 @@ body,html{
 .screen.active{display:flex;}
 .screen-header{display:flex;align-items:center;padding:15px;gap:15px;background:var(--panel-bg);border-bottom:1px solid var(--border-color);z-index:10;}
 .back-btn{background:rgba(255,255,255,.1);border:none;color:#fff;width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
-.back-btn:hover{background:var(--accent-color);transform:scale(1.05);}
+.back-btn:hover{background:var(--accent-color);}
 .screen-title{font-size:20px;font-weight:800;margin:0;}
+
+/* ЭКРАН ВХОДА */
+#login-screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:var(--panel-bg);padding:30px;border-radius:20px;border:1px solid var(--border-color);width:100%;max-width:400px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.login-box h2{margin-top:0;color:var(--accent-color);}
+.login-box p{font-size:14px;color:#888;margin-bottom:20px;}
 
 #main-menu{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px;padding-bottom:110px;}
 .profile-header{display:flex;align-items:center;justify-content:space-between;background:var(--accent-color);padding:12px 20px;border-radius:20px;margin-bottom:10px;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.3);}
-.profile-header:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.5);}
 .profile-info{display:flex;align-items:center;gap:12px;}
-.avatar{width:45px;height:45px;border-radius:50%;background:#fff center/cover;border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.avatar{width:45px;height:45px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;}
 .nickname{font-weight:800;font-size:18px;}
 .tag{font-size:12px;color:rgba(255,255,255,.7);}
 .stats{display:flex;gap:5px;font-weight:800;font-size:18px;align-items:center;}
 
 .menu-card{border-radius:20px;padding:20px;position:relative;cursor:pointer;overflow:hidden;transition:all .3s ease;min-height:90px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.2);}
 .menu-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 12px 30px rgba(0,0,0,.5);}
-.menu-card::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:.5s;}
-.menu-card:hover::after{left:100%;}
 .card-title{font-size:22px;font-weight:800;margin:0 0 5px;text-transform:uppercase;font-style:italic;z-index:2;}
 .card-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(0,0,0,.3);width:fit-content;z-index:2;}
-.card-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);font-size:40px;opacity:.9;z-index:3;filter:drop-shadow(0 0 5px rgba(0,0,0,.5));transition:.3s;}
-.menu-card:hover .card-icon{transform:translateY(-50%) scale(1.8) rotate(10deg);}
-.card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);}
-.card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
-.card-red{background:linear-gradient(135deg,#be123c,#f43f5e);}
-.card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
+.card-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);font-size:40px;opacity:.9;z-index:3;}
+.card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);} .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
+.card-red{background:linear-gradient(135deg,#be123c,#f43f5e);} .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
 
-.bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#888;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;padding:5px 15px;border-radius:15px;}
-.nav-item:hover{color:#fff;}
-.nav-item.active{color:var(--accent-color);}
-.nav-item span{font-size:22px;}
+.bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#888;font-size:11px;font-weight:600;cursor:pointer;padding:5px 15px;}
+.nav-item.active{color:var(--accent-color);} .nav-item span{font-size:22px;}
 
-.profile-cover{height:220px;background:var(--accent-color);position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;font-size:24px;opacity:.3;padding:10px;gap:10px;}
-.profile-avatar-large{width:100px;height:100px;border-radius:50%;background:#fff;border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 5px 15px rgba(0,0,0,.5);z-index:5;}
+.profile-cover{height:220px;background:var(--accent-color);position:relative;overflow:hidden;display:flex;flex-wrap:wrap;opacity:.3;padding:10px;gap:10px;}
+.profile-avatar-large{width:100px;height:100px;border-radius:50%;background:#fff;border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;font-size:50px;z-index:5;}
 .profile-content{margin-top:60px;padding:20px;text-align:center;}
 .profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
 .profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
@@ -74,45 +56,42 @@ body,html{
 .nft-item img{width:60px;height:60px;object-fit:contain;}
 
 .content-area{padding:20px;overflow-y:auto;flex-grow:1;}
-.setting-row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:10px;}
-.input-field{width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);border:1px solid var(--border-color);color:#fff;border-radius:8px;font-family:'Montserrat';font-size:16px;outline:none;}
+.input-field{width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);border:1px solid var(--border-color);color:#fff;border-radius:8px;font-family:'Montserrat';font-size:16px;outline:none;text-align:center;}
 .action-btn{width:100%;padding:12px;background:var(--accent-color);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px;transition:.2s;margin-bottom:10px;}
-.action-btn:hover{background:var(--accent-hover);transform:translateY(-1px);}
 
 .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
-.shop-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:16px;padding:15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;transition:all .3s ease;position:relative;overflow:hidden;}
-.shop-item:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
-.shop-item img.country-img{width:70px;height:70px;object-fit:contain;margin:10px auto;display:block;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,0.4));}
-.shop-item button{background:var(--accent-color);color:#fff;border:none;padding:10px 20px;border-radius:8px;width:auto;min-width:120px;cursor:pointer;font-weight:700;transition:.2s;margin:0 auto;}
-.shop-item button:hover{background:var(--gold);color:#000;}
+.shop-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:16px;padding:15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;}
+.shop-item:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
+.shop-item img.country-img{width:70px;height:70px;object-fit:contain;margin:10px auto;display:block;animation:float 3s ease-in-out infinite;}
+.shop-item button{background:var(--accent-color);color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:700;margin:0 auto;}
 
 .rating-tabs{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px;}
-.rating-tab{background:var(--panel-bg);border:1px solid var(--border-color);padding:8px 15px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600;transition:.2s;}
-.rating-tab:hover{border-color:var(--accent-color);}
+.rating-tab{background:var(--panel-bg);border:1px solid var(--border-color);padding:8px 15px;border-radius:20px;cursor:pointer;font-weight:600;white-space:nowrap;}
 .rating-tab.active{background:var(--accent-color);border-color:var(--accent-color);}
-.rating-item{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;transition:.2s;}
-.rating-item:hover{transform:translateX(5px);background:#1f2530;}
+.rating-item{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;}
 .rating-item .rank{font-weight:800;color:var(--gold);min-width:35px;}
 .rating-item .name{flex:1;margin-left:10px;font-weight:600;}
 .rating-item .value{color:var(--accent-color);font-weight:700;}
 
 #map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;}
-#map-wrap:active{cursor:grabbing;}
-#map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;will-change:transform;}
+#map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;}
 #map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
-.map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
-.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s;}
-.map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
-
-::-webkit-scrollbar{width:6px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
-::-webkit-scrollbar-thumb:hover{background:var(--accent-color);}
-
-@media (max-width:480px){.card-title{font-size:18px;}.shop-grid{grid-template-columns:1fr;}.profile-cover{height:160px;}.profile-avatar-large{width:85px;height:85px;font-size:42px;}}
+.map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;}
+.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;}
 </style>
 </head>
 <body class="theme-blue">
+
+<!-- ЭКРАН ВХОДА -->
+<div id="login-screen">
+    <div class="login-box">
+        <h2>Вход в игру</h2>
+        <p>Введи свой ник из Телеграма (например, apatia111), чтобы загрузить профиль.</p>
+        <input type="text" id="login-input" class="input-field" placeholder="@username">
+        <button class="action-btn" onclick="loginUser()">Войти</button>
+        <p style="font-size:12px; margin-top:15px; color:#555;">Если профиля нет — сначала напиши пару сообщений боту в группе.</p>
+    </div>
+</div>
 
 <div id="main-menu">
   <div class="profile-header" onclick="openScreen('profile-screen')">
@@ -123,30 +102,20 @@ body,html{
         <div class="tag" id="ui-tag">@telegram</div>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat-item">🪙 <span id="ui-xp">0</span></div>
-    </div>
+    <div class="stats"><div class="stat-item">🪙 <span id="ui-xp">0</span></div></div>
   </div>
 
   <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
-    <h2 class="card-title">НФТ СТРАН</h2>
-    <span class="card-badge">Магазин</span>
-    <div class="card-icon">🗺️</div>
+    <h2 class="card-title">НФТ СТРАН</h2><span class="card-badge">Магазин</span><div class="card-icon">🗺️</div>
   </div>
   <div class="menu-card card-blue" onclick="openScreen('map-screen')">
-    <h2 class="card-title">КАРТА МИРА</h2>
-    <span class="card-badge">Интерактив</span>
-    <div class="card-icon">🌍</div>
+    <h2 class="card-title">КАРТА МИРА</h2><span class="card-badge">Интерактив</span><div class="card-icon">🌍</div>
   </div>
   <div class="menu-card card-red" onclick="openScreen('rating-screen')">
-    <h2 class="card-title">РЕЙТИНГИ</h2>
-    <span class="card-badge">Топ игроков</span>
-    <div class="card-icon">🏆</div>
+    <h2 class="card-title">РЕЙТИНГИ</h2><span class="card-badge">Топ игроков</span><div class="card-icon">🏆</div>
   </div>
   <div class="menu-card card-gold" onclick="openScreen('settings-screen')">
-    <h2 class="card-title">НАСТРОЙКИ</h2>
-    <span class="card-badge">Персонализация</span>
-    <div class="card-icon">⚙️</div>
+    <h2 class="card-title">НАСТРОЙКИ</h2><span class="card-badge">Персонализация</span><div class="card-icon">⚙️</div>
   </div>
 </div>
 
@@ -156,25 +125,20 @@ body,html{
   <div class="nav-item" data-nav="settings" onclick="openScreen('settings-screen')"><span>⚙️</span>Настройки</div>
 </div>
 
+<!-- ПРОФИЛЬ -->
 <div id="profile-screen" class="screen">
-  <div class="screen-header">
-    <button class="back-btn" onclick="closeScreen('profile-screen')">←</button>
-    <h2 class="screen-title">Профиль</h2>
-  </div>
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('profile-screen')">←</button><h2 class="screen-title">Профиль</h2></div>
   <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
     <div class="profile-cover" id="profile-bg"></div>
     <div class="profile-avatar-large" id="profile-avatar">👤</div>
     <div class="profile-content">
       <h2 id="profile-name">Загрузка...</h2>
       <p id="profile-tag" style="color:#888;margin-top:-8px;">@telegram</p>
-      <div class="profile-balance">
-        <h3 style="margin:0;">Мой баланс</h3>
-        <p>🪙 <span id="profile-xp">0</span></p>
-      </div>
-      <div class="profile-balance" style="margin-top:-10px;">
-        <h3 style="margin:0;">Сообщений</h3>
-        <p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p>
-      </div>
+      <button class="action-btn" style="background:#ef4444; margin-bottom:20px; width:auto; padding:8px 20px; font-size:14px;" onclick="logout()">Выйти из аккаунта</button>
+      
+      <div class="profile-balance"><h3 style="margin:0;">Мой баланс</h3><p>🪙 <span id="profile-xp">0</span></p></div>
+      <div class="profile-balance" style="margin-top:-10px;"><h3 style="margin:0;">Сообщений</h3><p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p></div>
+      
       <h3 style="text-align:left;margin-top:20px;">Мои НФТ</h3>
       <div id="nft-container" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;">
         <p style="color:#666;font-size:12px;grid-column:span 2;">Пока пусто</p>
@@ -183,15 +147,11 @@ body,html{
   </div>
 </div>
 
+<!-- КАРТА -->
 <div id="map-screen" class="screen">
-  <div class="screen-header">
-    <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
-    <h2 class="screen-title">Карта Мира</h2>
-  </div>
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('map-screen')">←</button><h2 class="screen-title">Карта Мира</h2></div>
   <div id="map-wrap">
-    <div id="map-stage">
-      <img src="map.jpg" id="map-img" alt="Карта">
-    </div>
+    <div id="map-stage"><img src="map.jpg" id="map-img" alt="Карта"></div>
     <div class="map-controls">
       <button class="map-btn" onclick="zoomMap(1.2)">+</button>
       <button class="map-btn" onclick="zoomMap(0.8)">−</button>
@@ -200,131 +160,119 @@ body,html{
   </div>
 </div>
 
+<!-- МАГАЗИН -->
 <div id="shop-screen" class="screen">
-  <div class="screen-header">
-    <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
-    <h2 class="screen-title">НФТ Стран</h2>
-  </div>
-  <div class="content-area">
-    <div class="shop-grid" id="shop-items-container"></div>
-  </div>
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('shop-screen')">←</button><h2 class="screen-title">НФТ Стран</h2></div>
+  <div class="content-area"><div class="shop-grid" id="shop-items-container"></div></div>
 </div>
 
+<!-- РЕЙТИНГИ -->
 <div id="rating-screen" class="screen">
-  <div class="screen-header">
-    <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
-    <h2 class="screen-title">Рейтинги</h2>
-  </div>
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('rating-screen')">←</button><h2 class="screen-title">Рейтинги</h2></div>
   <div class="content-area">
     <div class="rating-tabs">
       <div class="rating-tab active" onclick="switchRating('xp',this)">По очкам</div>
       <div class="rating-tab" onclick="switchRating('count',this)">По сообщениям</div>
     </div>
-    <div id="rating-list">
-      <p style="color:#666;">Загрузка...</p>
-    </div>
+    <div id="rating-list"><p style="color:#666;">Загрузка...</p></div>
   </div>
 </div>
 
+<!-- НАСТРОЙКИ -->
 <div id="settings-screen" class="screen">
-  <div class="screen-header">
-    <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
-    <h2 class="screen-title">Настройки</h2>
-  </div>
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('settings-screen')">←</button><h2 class="screen-title">Настройки</h2></div>
   <div class="content-area">
-    <div class="setting-row">
-      <h4>Язык</h4>
-      <select class="input-field" style="width:auto;margin:0;"><option>Русский</option></select>
-    </div>
-    <div class="setting-row">
+    <div class="setting-row" style="display:flex; justify-content:space-between; padding:15px 0;">
       <h4>Цвет профиля</h4>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <div style="width:34px;height:34px;border-radius:50%;background:#3b82f6;cursor:pointer;border:2px solid #fff;" onclick="setTheme('theme-blue',this)"></div>
-        <div style="width:34px;height:34px;border-radius:50%;background:#10b981;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-green',this)"></div>
-        <div style="width:34px;height:34px;border-radius:50%;background:#ef4444;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-red',this)"></div>
-        <div style="width:34px;height:34px;border-radius:50%;background:#8b5cf6;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-purple',this)"></div>
-        <div style="width:34px;height:34px;border-radius:50%;background:#f59e0b;cursor:pointer;border:2px solid transparent;" onclick="setTheme('theme-gold',this)"></div>
+      <div style="display:flex;gap:10px;">
+        <div style="width:30px;height:30px;border-radius:50%;background:#3b82f6;cursor:pointer;" onclick="setTheme('theme-blue')"></div>
+        <div style="width:30px;height:30px;border-radius:50%;background:#10b981;cursor:pointer;" onclick="setTheme('theme-green')"></div>
+        <div style="width:30px;height:30px;border-radius:50%;background:#ef4444;cursor:pointer;" onclick="setTheme('theme-red')"></div>
       </div>
     </div>
-    <button class="action-btn" style="margin-top:20px;" onclick="alert('Правила: https://telegra.ph/Pravila-gruppy-RP-WORLD-08-18')">📜 Правила проекта</button>
-    <button class="action-btn" onclick="refreshData()">🔄 Обновить данные</button>
   </div>
 </div>
 
 <script>
+// Твоя ссылка от Render уже вставлена сюда, ничего искать не надо!
 const API_BASE = 'https://rp-bot-5v7z.onrender.com'; 
-let userId   = null;
-let username = 'Игрок';
-let userData = { username:'Игрок', xp:0, count:0 };
 
-try {
-  if (window.Telegram && window.Telegram.WebApp) {
-        alert("Я вижу Телеграм! Мой ID: " + (window.Telegram.WebApp.initDataUnsafe.user ? window.Telegram.WebApp.initDataUnsafe.user.id : "нет ID"));
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      userId   = tg.initDataUnsafe.user.id;
-      username = tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || 'Игрок';
+let userId = null;
+let userData = { username:'', xp:0, count:0 };
+
+window.addEventListener('load', () => {
+    const savedNick = localStorage.getItem('rp_nickname');
+    if (savedNick) {
+        document.getElementById('login-screen').style.display = 'none';
+        userId = localStorage.getItem('rp_user_id');
+        loadUserData(userId);
     }
-  }
-} catch(e){ console.log('Не в Telegram, ок'); }
+    renderShop();
+    loadRatings();
+});
 
-// Если не в Telegram — берём id из URL ?id=..., иначе из localStorage
-const urlParams = new URLSearchParams(location.search);
-if (!userId) {
-  // Если зашли не через Телеграм, берем ID из ссылки или памяти
-  userId = urlParams.get('id') || localStorage.getItem('rp_user_id');
-  if (userId) localStorage.setItem('rp_user_id', userId);
+async function loginUser() {
+    let nick = document.getElementById('login-input').value.trim();
+    if (nick.startsWith('@')) nick = nick.substring(1);
+    
+    if (!nick) { alert('Введи ник!'); return; }
+
+    try {
+        const r = await fetch(`${API_BASE}/api/find_user?nickname=${nick}`);
+        if (r.ok) {
+            const data = await r.json();
+            userId = data.user_id;
+            localStorage.setItem('rp_nickname', nick);
+            localStorage.setItem('rp_user_id', userId);
+            document.getElementById('login-screen').style.display = 'none';
+            loadUserData(userId);
+        } else {
+            alert('Игрок с таким ником не найден. Напиши пару сообщений боту в группе!');
+        }
+    } catch(e) {
+        alert('Ошибка связи с сервером бота.');
+    }
 }
 
-async function loadUserData() {
-  try {
-    const r = await fetch(`${API_BASE}/api/get_user?id=${userId}`);
-    if (r.ok) {
-      const data = await r.json();
-      userData = data;
-      renderUser(data);
-    } else {
-      renderOffline();
-    }
-  } catch (err) {
-    console.warn('API недоступен:', err);
-    renderOffline();
-  }
+function logout() {
+    localStorage.removeItem('rp_nickname');
+    localStorage.removeItem('rp_user_id');
+    location.reload();
+}
+
+async function loadUserData(id) {
+    try {
+        const r = await fetch(`${API_BASE}/api/get_user?id=${id}`);
+        if (r.ok) {
+            const data = await r.json();
+            userData = data;
+            renderUser(data);
+        }
+    } catch(e) { console.log('Ошибка API'); }
 }
 
 function renderUser(data){
-  document.getElementById('ui-nickname').innerText   = data.username;
-  document.getElementById('ui-xp').innerText         = data.xp;
-  document.getElementById('ui-tag').innerText        = '@' + data.username;
-  document.getElementById('profile-name').innerText  = data.username;
-  document.getElementById('profile-tag').innerText   = '@' + data.username;
-  document.getElementById('profile-xp').innerText    = data.xp;
-  document.getElementById('profile-count').innerText = data.count;
-  document.getElementById('profile-avatar').innerText = emojiFor(data.username);
-}
-
-function renderOffline(){
-  document.getElementById('ui-nickname').innerText    = username;
-  document.getElementById('ui-tag').innerText         = '@' + username + ' (демо)';
-  document.getElementById('profile-name').innerText   = username;
-  document.getElementById('profile-xp').innerText     = '0';
-  document.getElementById('profile-count').innerText  = '0';
-  document.getElementById('profile-avatar').innerText = emojiFor(username);
-}
-
-function emojiFor(name){
-  const pool = ['🕵️','🐺','🦅','🐉','🦊','🐻','🦁','🐯','👽','🥷','🎩','🧙'];
-  let h = 0; for (let c of (name||'x')) h = (h*31 + c.charCodeAt(0))|0;
-  return pool[Math.abs(h) % pool.length];
+    document.getElementById('ui-nickname').innerText   = data.username;
+    document.getElementById('ui-xp').innerText         = data.xp;
+    document.getElementById('ui-tag').innerText        = '@' + data.username;
+    document.getElementById('profile-name').innerText  = data.username;
+    document.getElementById('profile-tag').innerText   = '@' + data.username;
+    document.getElementById('profile-xp').innerText    = data.xp;
+    document.getElementById('profile-count').innerText = data.count;
+    
+    const pool = ['🕵️','🐺','🦅','🐉','🦊','🐻','🦁','🐯','👽','🥷','🎩','🧙'];
+    let h = 0; for (let c of (data.username||'x')) h = (h*31 + c.charCodeAt(0))|0;
+    document.getElementById('profile-avatar').innerText = pool[Math.abs(h) % pool.length];
+    document.getElementById('ui-avatar').innerText = pool[Math.abs(h) % pool.length];
 }
 
 function openScreen(id){
-  closeAllScreens();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if (id==='profile-screen') document.querySelector('[data-nav="profile"]').classList.add('active');
   if (id==='settings-screen') document.querySelector('[data-nav="settings"]').classList.add('active');
+  if (id==='rating-screen') loadRatings();
 }
 function closeScreen(id){ document.getElementById(id).classList.remove('active'); }
 function closeAllScreens(){
@@ -334,13 +282,8 @@ function closeAllScreens(){
 }
 
 (function fillProfileBg(){
-  const bg = document.getElementById('profile-bg');
-  const icons = ['🌌','⭐','🌙','✨','🪐'];
-  for (let i=0;i<60;i++){
-    const s = document.createElement('span');
-    s.innerText = icons[i % icons.length];
-    bg.appendChild(s);
-  }
+  const bg = document.getElementById('profile-bg'); const icons = ['🌌','⭐','🌙','✨','🪐'];
+  for (let i=0;i<60;i++){ const s = document.createElement('span'); s.innerText = icons[i % icons.length]; bg.appendChild(s); }
 })();
 
 const shopCatalog = [
@@ -348,8 +291,7 @@ const shopCatalog = [
   { id:2, name:'Негеция',   price:60,  img:'yellow_country.png' },
   { id:3, name:'Ярландия',  price:70,  img:'blue_country.png' }
 ];
-
-(function renderShop(){
+function renderShop(){
   const box = document.getElementById('shop-items-container');
   box.innerHTML = shopCatalog.map(item => `
     <div class="shop-item">
@@ -358,35 +300,16 @@ const shopCatalog = [
       <p style="color:#fbbf24;font-weight:bold;margin:6px 0;">${item.price} 🪙</p>
       <button onclick="buyNft(${item.id}, '${item.name}', ${item.price})">Купить</button>
     </div>`).join('');
-})();
-
-function buyNft(id, name, price){
-  if (userData.xp < price){
-    alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`);
-    return;
-  }
-  const owned = JSON.parse(localStorage.getItem('rp_nft') || '[]');
-  if (owned.find(o => o.id === id)){ alert('Уже куплено!'); return; }
-  owned.push({ id, name, price });
-  localStorage.setItem('rp_nft', JSON.stringify(owned));
-  userData.xp -= price;
-  document.getElementById('ui-xp').innerText = userData.xp;
-  document.getElementById('profile-xp').innerText = userData.xp;
-  renderNft();
-  alert(`✅ Куплено: ${name}!`);
 }
 
-function renderNft(){
+function buyNft(id, name, price){
+  if (userData.xp < price){ alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`); return; }
   const owned = JSON.parse(localStorage.getItem('rp_nft') || '[]');
-  const box = document.getElementById('nft-container');
-  if (!owned.length){
-    box.innerHTML = '<p style="color:#666;font-size:12px;grid-column:span 2;">Пока пусто</p>';
-    return;
-  }
-  box.innerHTML = owned.map(n => {
-    const item = shopCatalog.find(c=>c.id===n.id) || {img:'🏳️'};
-    return `<div class="nft-item"><img src="${item.img}" alt="${n.name}"><small>${n.name}</small></div>`;
-  }).join('');
+  if (owned.find(o => o.id === id)){ alert('Уже куплено!'); return; }
+  owned.push({ id, name, price }); localStorage.setItem('rp_nft', JSON.stringify(owned));
+  userData.xp -= price;
+  document.getElementById('ui-xp').innerText = userData.xp; document.getElementById('profile-xp').innerText = userData.xp;
+  alert(`✅ Куплено: ${name}!`);
 }
 
 let ratingMode = 'xp';
@@ -401,67 +324,34 @@ async function loadRatings(){
     const sorted = [...users].sort((a,b)=> (b[ratingMode]||0) - (a[ratingMode]||0));
     list.innerHTML = sorted.map((u,i)=>{
       const val = ratingMode==='xp' ? `${u.xp} 🪙` : `${u.count} 💬`;
-      return `<div class="rating-item">
-        <div class="rank">#${i+1}</div>
-        <div class="name">${emojiFor(u.username)} ${u.username}</div>
-        <div class="value">${val}</div>
-      </div>`;
+      return `<div class="rating-item"><div class="rank">#${i+1}</div><div class="name">${u.username}</div><div class="value">${val}</div></div>`;
     }).join('');
-  } catch(e){
-    list.innerHTML = '<p style="color:#666;">Нет связи с сервером бота. Запусти bot.py и открой index.html локально.</p>';
-  }
+  } catch(e){ list.innerHTML = '<p style="color:#666;">Нет связи с сервером.</p>'; }
 }
 function switchRating(mode, tab){
-  ratingMode = mode;
-  document.querySelectorAll('.rating-tab').forEach(t=>t.classList.remove('active'));
-  tab.classList.add('active');
-  loadRatings();
+  ratingMode = mode; document.querySelectorAll('.rating-tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); loadRatings();
 }
 
-let mapScale = 1, mapX = 0, mapY = 0;
-let isDragging = false, startX = 0, startY = 0;
-const stage = document.getElementById('map-stage');
-const wrap  = document.getElementById('map-wrap');
-
+let mapScale = 1, mapX = 0, mapY = 0, isDragging = false, startX = 0, startY = 0;
+const stage = document.getElementById('map-stage'), wrap  = document.getElementById('map-wrap');
 function applyMapTransform(){ stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; }
 function zoomMap(factor){ mapScale = Math.min(5, Math.max(0.5, mapScale * factor)); applyMapTransform(); }
 function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
-
 wrap.addEventListener('mousedown', e=>{ isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; });
 wrap.addEventListener('mousemove', e=>{ if (!isDragging) return; mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); });
 window.addEventListener('mouseup', ()=> isDragging = false);
 wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
-
 wrap.addEventListener('touchstart', e=>{ if (e.touches.length === 1){ isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY; } }, { passive:true });
 wrap.addEventListener('touchmove', e=>{ if (isDragging && e.touches.length === 1){ mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY; applyMapTransform(); } }, { passive:true });
 wrap.addEventListener('touchend', ()=> isDragging = false);
 
-function setTheme(theme, el){
-  document.body.classList.remove('theme-blue','theme-green','theme-red','theme-purple','theme-gold');
-  document.body.classList.add(theme);
-  document.querySelectorAll('#settings-screen [onclick^="setTheme"]').forEach(d=>d.style.border='2px solid transparent');
-  if (el) el.style.border = '2px solid #fff';
+function setTheme(theme){
+  document.body.className = theme;
   localStorage.setItem('rp_theme', theme);
 }
-(function restoreTheme(){
-  const t = localStorage.getItem('rp_theme');
-  if (t) document.body.classList.add(t);
-  else document.body.classList.add('theme-blue');
-})();
+const savedTheme = localStorage.getItem('rp_theme');
+if(savedTheme) document.body.className = savedTheme;
 
-function refreshData(){ loadUserData(); loadRatings(); }
-
-const origOpen = openScreen;
-openScreen = function(id){
-  origOpen(id);
-  if (id === 'rating-screen') loadRatings();
-};
-
-window.addEventListener('load', ()=>{
-  loadUserData();
-  renderNft();
-  loadRatings();
-});
 </script>
 </body>
 </html>
