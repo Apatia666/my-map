@@ -259,6 +259,7 @@ let userData = { username:'Игрок', xp:0, count:0 };
 
 try {
   if (window.Telegram && window.Telegram.WebApp) {
+        alert("Я вижу Телеграм! Мой ID: " + (window.Telegram.WebApp.initDataUnsafe.user ? window.Telegram.WebApp.initDataUnsafe.user.id : "нет ID"));
     const tg = window.Telegram.WebApp;
     tg.expand();
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
