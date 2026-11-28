@@ -26,232 +26,94 @@ body,html{
   -webkit-tap-highlight-color:transparent;
 }
 
-/* Анимации */
-@keyframes glow{
-  0%,100%{box-shadow:0 0 5px rgba(251,191,36,.4),0 0 10px rgba(251,191,36,.2);}
-  50%{box-shadow:0 0 20px rgba(251,191,36,.9),0 0 35px rgba(251,191,36,.5);}
-}
-@keyframes float{
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(-6px);}
-}
-@keyframes shine{
-  0%{background-position:-200% center;}
-  100%{background-position:200% center;}
-}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(251,191,36,.4),0 0 10px rgba(251,191,36,.2);}50%{box-shadow:0 0 20px rgba(251,191,36,.9),0 0 35px rgba(251,191,36,.5);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 
-/* Экраны */
-.screen{
-  position:absolute;top:0;left:0;width:100%;height:100%;
-  background:var(--bg-color);z-index:40;display:none;flex-direction:column;
-  animation:slideIn .3s ease;
-}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:40;display:none;flex-direction:column;animation:slideIn .3s ease;}
 @keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
 .screen.active{display:flex;}
-.screen-header{
-  display:flex;align-items:center;padding:15px;gap:15px;
-  background:var(--panel-bg);border-bottom:1px solid var(--border-color);z-index:10;
-}
-.back-btn{
-  background:rgba(255,255,255,.1);border:none;color:#fff;
-  width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:.2s;
-}
+.screen-header{display:flex;align-items:center;padding:15px;gap:15px;background:var(--panel-bg);border-bottom:1px solid var(--border-color);z-index:10;}
+.back-btn{background:rgba(255,255,255,.1);border:none;color:#fff;width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
 .back-btn:hover{background:var(--accent-color);transform:scale(1.05);}
 .screen-title{font-size:20px;font-weight:800;margin:0;}
 
-/* Главное меню */
-#main-menu{
-  position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;
-  padding:20px;display:flex;flex-direction:column;gap:15px;padding-bottom:110px;
-}
-.profile-header{
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--accent-color);padding:12px 20px;border-radius:20px;
-  margin-bottom:10px;cursor:pointer;transition:.3s;
-  box-shadow:0 4px 15px rgba(0,0,0,.3);
-}
+#main-menu{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px;padding-bottom:110px;}
+.profile-header{display:flex;align-items:center;justify-content:space-between;background:var(--accent-color);padding:12px 20px;border-radius:20px;margin-bottom:10px;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.3);}
 .profile-header:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.5);}
 .profile-info{display:flex;align-items:center;gap:12px;}
-.avatar{
-  width:45px;height:45px;border-radius:50%;background:#fff center/cover;
-  border:2px solid rgba(255,255,255,.5);
-  display:flex;align-items:center;justify-content:center;font-size:24px;
-}
+.avatar{width:45px;height:45px;border-radius:50%;background:#fff center/cover;border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:24px;}
 .nickname{font-weight:800;font-size:18px;}
 .tag{font-size:12px;color:rgba(255,255,255,.7);}
 .stats{display:flex;gap:5px;font-weight:800;font-size:18px;align-items:center;}
 
-.menu-card{
-  border-radius:20px;padding:20px;position:relative;cursor:pointer;
-  overflow:hidden;transition:all .3s ease;min-height:90px;
-  display:flex;flex-direction:column;justify-content:center;
-  box-shadow:0 4px 10px rgba(0,0,0,.2);
-}
+.menu-card{border-radius:20px;padding:20px;position:relative;cursor:pointer;overflow:hidden;transition:all .3s ease;min-height:90px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.2);}
 .menu-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 12px 30px rgba(0,0,0,.5);}
-.menu-card::after{
-  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
-  transition:.5s;
-}
+.menu-card::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:.5s;}
 .menu-card:hover::after{left:100%;}
 .card-title{font-size:22px;font-weight:800;margin:0 0 5px;text-transform:uppercase;font-style:italic;z-index:2;}
 .card-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(0,0,0,.3);width:fit-content;z-index:2;}
-.card-icon{
-  position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);
-  font-size:40px;opacity:.9;z-index:3;filter:drop-shadow(0 0 5px rgba(0,0,0,.5));
-  transition:.3s;
-}
+.card-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);font-size:40px;opacity:.9;z-index:3;filter:drop-shadow(0 0 5px rgba(0,0,0,.5));transition:.3s;}
 .menu-card:hover .card-icon{transform:translateY(-50%) scale(1.8) rotate(10deg);}
 .card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);}
 .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
 .card-red{background:linear-gradient(135deg,#be123c,#f43f5e);}
 .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
 
-/* Нижнее меню */
-.bottom-nav{
-  position:absolute;bottom:15px;left:15px;right:15px;
-  background:rgba(30,35,45,.95);backdrop-filter:blur(10px);
-  border-radius:25px;display:flex;justify-content:space-around;padding:10px;
-  border:1px solid var(--border-color);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);
-}
-.nav-item{
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-  color:#888;font-size:11px;font-weight:600;cursor:pointer;
-  transition:.2s;padding:5px 15px;border-radius:15px;
-}
+.bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#888;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;padding:5px 15px;border-radius:15px;}
 .nav-item:hover{color:#fff;}
 .nav-item.active{color:var(--accent-color);}
 .nav-item span{font-size:22px;}
 
-/* Профиль */
-.profile-cover{
-  height:220px;background:var(--accent-color);position:relative;overflow:hidden;
-  display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;
-  font-size:24px;opacity:.3;padding:10px;gap:10px;
-}
-.profile-avatar-large{
-  width:100px;height:100px;border-radius:50%;background:#fff;
-  border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;
-  transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
-  font-size:50px;box-shadow:0 5px 15px rgba(0,0,0,.5);z-index:5;
-}
+.profile-cover{height:220px;background:var(--accent-color);position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;font-size:24px;opacity:.3;padding:10px;gap:10px;}
+.profile-avatar-large{width:100px;height:100px;border-radius:50%;background:#fff;border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 5px 15px rgba(0,0,0,.5);z-index:5;}
 .profile-content{margin-top:60px;padding:20px;text-align:center;}
-.profile-balance{
-  background:var(--panel-bg);border:1px solid var(--border-color);
-  border-radius:15px;padding:15px;margin:20px 0;
-  display:flex;justify-content:space-between;align-items:center;
-}
+.profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
 .profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
-.nft-item{
-  background:var(--panel-bg);border:1px solid var(--border-color);
-  border-radius:12px;padding:10px;display:flex;flex-direction:column;
-  align-items:center;gap:10px;animation:glow 2s infinite;
-}
+.nft-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:glow 2s infinite;}
 .nft-item img{width:60px;height:60px;object-fit:contain;}
 
-/* Контент и настройки */
 .content-area{padding:20px;overflow-y:auto;flex-grow:1;}
-.setting-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:15px 0;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:10px;
-}
-.input-field{
-  width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);
-  border:1px solid var(--border-color);color:#fff;border-radius:8px;
-  font-family:'Montserrat';font-size:16px;outline:none;
-}
-.action-btn{
-  width:100%;padding:12px;background:var(--accent-color);color:#fff;
-  border:none;border-radius:8px;font-weight:700;cursor:pointer;
-  font-size:16px;transition:.2s;margin-bottom:10px;
-}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:10px;}
+.input-field{width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);border:1px solid var(--border-color);color:#fff;border-radius:8px;font-family:'Montserrat';font-size:16px;outline:none;}
+.action-btn{width:100%;padding:12px;background:var(--accent-color);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px;transition:.2s;margin-bottom:10px;}
 .action-btn:hover{background:var(--accent-hover);transform:translateY(-1px);}
 
-/* Магазин */
 .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
-.shop-item{
-  background:var(--panel-bg);border:1px solid var(--border-color);
-  border-radius:16px;padding:15px;text-align:center;
-  display:flex;flex-direction:column;justify-content:space-between;
-  transition:all .3s ease;position:relative;overflow:hidden;
-}
+.shop-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:16px;padding:15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;transition:all .3s ease;position:relative;overflow:hidden;}
 .shop-item:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
-.shop-item .nft-preview{
-  font-size:50px;margin:10px 0;animation:float 3s ease-in-out infinite;
-}
-.shop-item button{
-  background:var(--accent-color);color:#fff;border:none;padding:10px;
-  border-radius:8px;width:100%;cursor:pointer;font-weight:700;
-  transition:.2s;
-}
+.shop-item img.country-img{width:70px;height:70px;object-fit:contain;margin:10px auto;display:block;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,0.4));}
+.shop-item button{background:var(--accent-color);color:#fff;border:none;padding:10px 20px;border-radius:8px;width:auto;min-width:120px;cursor:pointer;font-weight:700;transition:.2s;margin:0 auto;}
 .shop-item button:hover{background:var(--gold);color:#000;}
 
-/* Рейтинги */
 .rating-tabs{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:15px;}
-.rating-tab{
-  background:var(--panel-bg);border:1px solid var(--border-color);
-  padding:8px 15px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600;
-  transition:.2s;
-}
+.rating-tab{background:var(--panel-bg);border:1px solid var(--border-color);padding:8px 15px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600;transition:.2s;}
 .rating-tab:hover{border-color:var(--accent-color);}
 .rating-tab.active{background:var(--accent-color);border-color:var(--accent-color);}
-.rating-item{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:10px 15px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;
-  transition:.2s;
-}
+.rating-item{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;transition:.2s;}
 .rating-item:hover{transform:translateX(5px);background:#1f2530;}
 .rating-item .rank{font-weight:800;color:var(--gold);min-width:35px;}
 .rating-item .name{flex:1;margin-left:10px;font-weight:600;}
 .rating-item .value{color:var(--accent-color);font-weight:700;}
 
-/* Карта с зумом */
-#map-wrap{
-  flex-grow:1;overflow:hidden;position:relative;
-  background:#0a0e14;display:flex;align-items:center;justify-content:center;
-  touch-action:none;cursor:grab;
-}
+#map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;}
 #map-wrap:active{cursor:grabbing;}
-#map-stage{
-  position:relative;transform-origin:0 0;transition:transform .1s linear;
-  will-change:transform;
-}
+#map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;will-change:transform;}
 #map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
-.country-overlay{
-  position:absolute;pointer-events:none;user-select:none;
-  transition:transform .3s ease, filter .3s ease;
-}
-.country-overlay:hover{filter:drop-shadow(0 0 10px rgba(255,255,255,.8));}
-.map-controls{
-  position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;
-}
-.map-btn{
-  width:50px;height:50px;border-radius:50%;border:none;
-  background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;
-  cursor:pointer;backdrop-filter:blur(10px);
-  border:1px solid var(--border-color);transition:.2s;
-}
+.map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
+.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s;}
 .map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
 
-/* Скроллбар */
 ::-webkit-scrollbar{width:6px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent-color);}
 
-/* Мобильная адаптация */
-@media (max-width:480px){
-  .card-title{font-size:18px;}
-  .shop-grid{grid-template-columns:1fr;}
-  .profile-cover{height:160px;}
-  .profile-avatar-large{width:85px;height:85px;font-size:42px;}
-}
+@media (max-width:480px){.card-title{font-size:18px;}.shop-grid{grid-template-columns:1fr;}.profile-cover{height:160px;}.profile-avatar-large{width:85px;height:85px;font-size:42px;}}
 </style>
 </head>
 <body class="theme-blue">
 
-<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="main-menu">
   <div class="profile-header" onclick="openScreen('profile-screen')">
     <div class="profile-info">
@@ -288,14 +150,12 @@ body,html{
   </div>
 </div>
 
-<!-- НИЖНЕЕ МЕНЮ -->
 <div class="bottom-nav">
   <div class="nav-item active" data-nav="main" onclick="closeAllScreens()"><span>🏠</span>Главная</div>
   <div class="nav-item" data-nav="profile" onclick="openScreen('profile-screen')"><span>👤</span>Профиль</div>
   <div class="nav-item" data-nav="settings" onclick="openScreen('settings-screen')"><span>⚙️</span>Настройки</div>
 </div>
 
-<!-- ЭКРАН: ПРОФИЛЬ -->
 <div id="profile-screen" class="screen">
   <div class="screen-header">
     <button class="back-btn" onclick="closeScreen('profile-screen')">←</button>
@@ -323,13 +183,12 @@ body,html{
   </div>
 </div>
 
-<!-- ЭКРАН: КАРТА -->
 <div id="map-screen" class="screen">
   <div class="screen-header">
     <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
     <h2 class="screen-title">Карта Мира</h2>
   </div>
-    <div id="map-wrap">
+  <div id="map-wrap">
     <div id="map-stage">
       <img src="map.jpg" id="map-img" alt="Карта">
     </div>
@@ -341,7 +200,6 @@ body,html{
   </div>
 </div>
 
-<!-- ЭКРАН: МАГАЗИН -->
 <div id="shop-screen" class="screen">
   <div class="screen-header">
     <button class="back-btn" onclick="closeScreen('shop-screen')">←</button>
@@ -352,7 +210,6 @@ body,html{
   </div>
 </div>
 
-<!-- ЭКРАН: РЕЙТИНГИ -->
 <div id="rating-screen" class="screen">
   <div class="screen-header">
     <button class="back-btn" onclick="closeScreen('rating-screen')">←</button>
@@ -369,7 +226,6 @@ body,html{
   </div>
 </div>
 
-<!-- ЭКРАН: НАСТРОЙКИ -->
 <div id="settings-screen" class="screen">
   <div class="screen-header">
     <button class="back-btn" onclick="closeScreen('settings-screen')">←</button>
@@ -396,17 +252,11 @@ body,html{
 </div>
 
 <script>
-/* =====================================================
-   1. КОНФИГ
-   ===================================================== */
-const API_BASE = 'http://127.0.0.1:8080'; // когда перенесём бота — заменим на https://твой-домен
+const API_BASE = 'http://127.0.0.1:8080'; 
 let userId   = null;
 let username = 'Игрок';
 let userData = { username:'Игрок', xp:0, count:0 };
 
-/* =====================================================
-   2. ИНИЦИАЛИЗАЦИЯ TELEGRAM (безопасно)
-   ===================================================== */
 try {
   if (window.Telegram && window.Telegram.WebApp) {
     const tg = window.Telegram.WebApp;
@@ -418,14 +268,10 @@ try {
   }
 } catch(e){ console.log('Не в Telegram, ок'); }
 
-// Если не в Telegram — берём id из URL ?id=..., иначе из localStorage, иначе демо
 const urlParams = new URLSearchParams(location.search);
 if (!userId) userId = urlParams.get('id') || localStorage.getItem('rp_user_id') || '5137746738';
 localStorage.setItem('rp_user_id', userId);
 
-/* =====================================================
-   3. ЗАГРУЗКА ДАННЫХ
-   ===================================================== */
 async function loadUserData() {
   try {
     const r = await fetch(`${API_BASE}/api/get_user?id=${userId}`);
@@ -460,7 +306,6 @@ function renderOffline(){
   document.getElementById('profile-xp').innerText     = '0';
   document.getElementById('profile-count').innerText  = '0';
   document.getElementById('profile-avatar').innerText = emojiFor(username);
-  console.warn('Сервер бота недоступен — открывай index.html локально или запусти bot.py');
 }
 
 function emojiFor(name){
@@ -469,9 +314,6 @@ function emojiFor(name){
   return pool[Math.abs(h) % pool.length];
 }
 
-/* =====================================================
-   4. НАВИГАЦИЯ
-   ===================================================== */
 function openScreen(id){
   closeAllScreens();
   document.getElementById(id).classList.add('active');
@@ -486,9 +328,6 @@ function closeAllScreens(){
   document.querySelector('[data-nav="main"]').classList.add('active');
 }
 
-/* =====================================================
-   5. ФОН ПРОФИЛЯ (эмодзи)
-   ===================================================== */
 (function fillProfileBg(){
   const bg = document.getElementById('profile-bg');
   const icons = ['🌌','⭐','🌙','✨','🪐'];
@@ -499,23 +338,17 @@ function closeAllScreens(){
   }
 })();
 
-/* =====================================================
-   6. МАГАЗИН НФТ
-   ===================================================== */
 const shopCatalog = [
-  { id:1, name:'Люменария', price:50,  emoji:'🏙️' },
-  { id:2, name:'Негеция',   price:60,  emoji:'🏔️' },
-  { id:3, name:'Ярландия',  price:70,  emoji:'🏝️' },
-  { id:4, name:'Аустра',    price:80,  emoji:'🌋' },
-  { id:5, name:'Драккар',   price:100, emoji:'🐉' },
-  { id:6, name:'Нордвик',   price:120, emoji:'❄️' }
+  { id:1, name:'Люменария', price:50,  img:'pink_country.png' },
+  { id:2, name:'Негеция',   price:60,  img:'yellow_country.png' },
+  { id:3, name:'Ярландия',  price:70,  img:'blue_country.png' }
 ];
 
 (function renderShop(){
   const box = document.getElementById('shop-items-container');
   box.innerHTML = shopCatalog.map(item => `
     <div class="shop-item">
-      <div class="nft-preview">${item.emoji}</div>
+      <img src="${item.img}" class="country-img" alt="${item.name}">
       <h4 style="margin:5px 0;">${item.name}</h4>
       <p style="color:#fbbf24;font-weight:bold;margin:6px 0;">${item.price} 🪙</p>
       <button onclick="buyNft(${item.id}, '${item.name}', ${item.price})">Купить</button>
@@ -527,7 +360,6 @@ function buyNft(id, name, price){
     alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`);
     return;
   }
-  // пока покупка только в localStorage (в будущем — через API)
   const owned = JSON.parse(localStorage.getItem('rp_nft') || '[]');
   if (owned.find(o => o.id === id)){ alert('Уже куплено!'); return; }
   owned.push({ id, name, price });
@@ -547,14 +379,11 @@ function renderNft(){
     return;
   }
   box.innerHTML = owned.map(n => {
-    const item = shopCatalog.find(c=>c.id===n.id) || {emoji:'🏳️'};
-    return `<div class="nft-item"><div style="font-size:30px;">${item.emoji}</div><small>${n.name}</small></div>`;
+    const item = shopCatalog.find(c=>c.id===n.id) || {img:'🏳️'};
+    return `<div class="nft-item"><img src="${item.img}" alt="${n.name}"><small>${n.name}</small></div>`;
   }).join('');
 }
 
-/* =====================================================
-   7. РЕЙТИНГИ
-   ===================================================== */
 let ratingMode = 'xp';
 async function loadRatings(){
   const list = document.getElementById('rating-list');
@@ -584,54 +413,24 @@ function switchRating(mode, tab){
   loadRatings();
 }
 
-/* =====================================================
-   8. КАРТА С ЗУМОМ И ПЕРЕТАСКИВАНИЕМ
-   ===================================================== */
 let mapScale = 1, mapX = 0, mapY = 0;
 let isDragging = false, startX = 0, startY = 0;
 const stage = document.getElementById('map-stage');
 const wrap  = document.getElementById('map-wrap');
 
-function applyMapTransform(){
-  stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`;
-}
-function zoomMap(factor){
-  mapScale = Math.min(5, Math.max(0.5, mapScale * factor));
-  applyMapTransform();
-}
+function applyMapTransform(){ stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; }
+function zoomMap(factor){ mapScale = Math.min(5, Math.max(0.5, mapScale * factor)); applyMapTransform(); }
 function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
 
-wrap.addEventListener('mousedown', e=>{
-  isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY;
-});
-wrap.addEventListener('mousemove', e=>{
-  if (!isDragging) return;
-  mapX = e.clientX - startX; mapY = e.clientY - startY;
-  applyMapTransform();
-});
+wrap.addEventListener('mousedown', e=>{ isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; });
+wrap.addEventListener('mousemove', e=>{ if (!isDragging) return; mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); });
 window.addEventListener('mouseup', ()=> isDragging = false);
-wrap.addEventListener('wheel', e=>{
-  e.preventDefault();
-  zoomMap(e.deltaY < 0 ? 1.1 : 0.9);
-}, { passive:false });
+wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
 
-// Touch (телефон)
-wrap.addEventListener('touchstart', e=>{
-  if (e.touches.length === 1){
-    isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY;
-  }
-}, { passive:true });
-wrap.addEventListener('touchmove', e=>{
-  if (isDragging && e.touches.length === 1){
-    mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY;
-    applyMapTransform();
-  }
-}, { passive:true });
+wrap.addEventListener('touchstart', e=>{ if (e.touches.length === 1){ isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY; } }, { passive:true });
+wrap.addEventListener('touchmove', e=>{ if (isDragging && e.touches.length === 1){ mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY; applyMapTransform(); } }, { passive:true });
 wrap.addEventListener('touchend', ()=> isDragging = false);
 
-/* =====================================================
-   9. ТЕМЫ
-   ===================================================== */
 function setTheme(theme, el){
   document.body.classList.remove('theme-blue','theme-green','theme-red','theme-purple','theme-gold');
   document.body.classList.add(theme);
@@ -645,19 +444,14 @@ function setTheme(theme, el){
   else document.body.classList.add('theme-blue');
 })();
 
-/* =====================================================
-   10. ПРОЧЕЕ
-   ===================================================== */
 function refreshData(){ loadUserData(); loadRatings(); }
 
-// Подгружаем рейтинги при открытии экрана
 const origOpen = openScreen;
 openScreen = function(id){
   origOpen(id);
   if (id === 'rating-screen') loadRatings();
 };
 
-// Старт
 window.addEventListener('load', ()=>{
   loadUserData();
   renderNft();
