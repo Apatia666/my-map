@@ -515,4 +515,157 @@ const shopCatalog = [
 ];
 
 (function renderShop(){
-  const box = document.getElementById('shop-items
+  const box = document.getElementById('shop-items-container');
+  box.innerHTML = shopCatalog.map(item => `
+    <div class="shop-item">
+      <div class="nft-preview">${item.emoji}</div>
+      <h4 style="margin:5px 0;">${item.name}</h4>
+      <p style="color:#fbbf24;font-weight:bold;margin:6px 0;">${item.price} 🪙</p>
+      <button onclick="buyNft(${item.id}, '${item.name}', ${item.price})">Купить</button>
+    </div>`).join('');
+})();
+
+function buyNft(id, name, price){
+  if (userData.xp < price){
+    alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`);
+    return;
+  }
+  // пока покупка только в localStorage (в будущем — через API)
+  const owned = JSON.parse(localStorage.getItem('rp_nft') || '[]');
+  if (owned.find(o => o.id === id)){ alert('Уже куплено!'); return; }
+  owned.push({ id, name, price });
+  localStorage.setItem('rp_nft', JSON.stringify(owned));
+  userData.xp -= price;
+  document.getElementById('ui-xp').innerText = userData.xp;
+  document.getElementById('profile-xp').innerText = userData.xp;
+  renderNft();
+  alert(`✅ Куплено: ${name}!`);
+}
+
+function renderNft(){
+  const owned = JSON.parse(localStorage.getItem('rp_nft') || '[]');
+  const box = document.getElementById('nft-container');
+  if (!owned.length){
+    box.innerHTML = '<p style="color:#666;font-size:12px;grid-column:span 2;">Пока пусто</p>';
+    return;
+  }
+  box.innerHTML = owned.map(n => {
+    const item = shopCatalog.find(c=>c.id===n.id) || {emoji:'🏳️'};
+    return `<div class="nft-item"><div style="font-size:30px;">${item.emoji}</div><small>${n.name}</small></div>`;
+  }).join('');
+}
+
+/* =====================================================
+   7. РЕЙТИНГИ
+   ===================================================== */
+let ratingMode = 'xp';
+async function loadRatings(){
+  const list = document.getElementById('rating-list');
+  list.innerHTML = '<p style="color:#666;">Загрузка...</p>';
+  try {
+    const r = await fetch(`${API_BASE}/api/top`);
+    if (!r.ok) throw 0;
+    const users = await r.json();
+    if (!users.length){ list.innerHTML = '<p style="color:#666;">Пока нет данных</p>'; return; }
+    const sorted = [...users].sort((a,b)=> (b[ratingMode]||0) - (a[ratingMode]||0));
+    list.innerHTML = sorted.map((u,i)=>{
+      const val = ratingMode==='xp' ? `${u.xp} 🪙` : `${u.count} 💬`;
+      return `<div class="rating-item">
+        <div class="rank">#${i+1}</div>
+        <div class="name">${emojiFor(u.username)} ${u.username}</div>
+        <div class="value">${val}</div>
+      </div>`;
+    }).join('');
+  } catch(e){
+    list.innerHTML = '<p style="color:#666;">Нет связи с сервером бота. Запусти bot.py и открой index.html локально.</p>';
+  }
+}
+function switchRating(mode, tab){
+  ratingMode = mode;
+  document.querySelectorAll('.rating-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  loadRatings();
+}
+
+/* =====================================================
+   8. КАРТА С ЗУМОМ И ПЕРЕТАСКИВАНИЕМ
+   ===================================================== */
+let mapScale = 1, mapX = 0, mapY = 0;
+let isDragging = false, startX = 0, startY = 0;
+const stage = document.getElementById('map-stage');
+const wrap  = document.getElementById('map-wrap');
+
+function applyMapTransform(){
+  stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`;
+}
+function zoomMap(factor){
+  mapScale = Math.min(5, Math.max(0.5, mapScale * factor));
+  applyMapTransform();
+}
+function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
+
+wrap.addEventListener('mousedown', e=>{
+  isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY;
+});
+wrap.addEventListener('mousemove', e=>{
+  if (!isDragging) return;
+  mapX = e.clientX - startX; mapY = e.clientY - startY;
+  applyMapTransform();
+});
+window.addEventListener('mouseup', ()=> isDragging = false);
+wrap.addEventListener('wheel', e=>{
+  e.preventDefault();
+  zoomMap(e.deltaY < 0 ? 1.1 : 0.9);
+}, { passive:false });
+
+// Touch (телефон)
+wrap.addEventListener('touchstart', e=>{
+  if (e.touches.length === 1){
+    isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY;
+  }
+}, { passive:true });
+wrap.addEventListener('touchmove', e=>{
+  if (isDragging && e.touches.length === 1){
+    mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY;
+    applyMapTransform();
+  }
+}, { passive:true });
+wrap.addEventListener('touchend', ()=> isDragging = false);
+
+/* =====================================================
+   9. ТЕМЫ
+   ===================================================== */
+function setTheme(theme, el){
+  document.body.classList.remove('theme-blue','theme-green','theme-red','theme-purple','theme-gold');
+  document.body.classList.add(theme);
+  document.querySelectorAll('#settings-screen [onclick^="setTheme"]').forEach(d=>d.style.border='2px solid transparent');
+  if (el) el.style.border = '2px solid #fff';
+  localStorage.setItem('rp_theme', theme);
+}
+(function restoreTheme(){
+  const t = localStorage.getItem('rp_theme');
+  if (t) document.body.classList.add(t);
+  else document.body.classList.add('theme-blue');
+})();
+
+/* =====================================================
+   10. ПРОЧЕЕ
+   ===================================================== */
+function refreshData(){ loadUserData(); loadRatings(); }
+
+// Подгружаем рейтинги при открытии экрана
+const origOpen = openScreen;
+openScreen = function(id){
+  origOpen(id);
+  if (id === 'rating-screen') loadRatings();
+};
+
+// Старт
+window.addEventListener('load', ()=>{
+  loadUserData();
+  renderNft();
+  loadRatings();
+});
+</script>
+</body>
+</html>
