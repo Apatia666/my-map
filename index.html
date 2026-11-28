@@ -82,14 +82,13 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 </head>
 <body class="theme-blue">
 
-<!-- ЭКРАН ВХОДА -->
-<div id="login-screen">
+<!-- ЭКРАН ВХОДА (появляется, если не зашли через ТГ) -->
+<div id="login-screen" style="display:none;">
     <div class="login-box">
         <h2>Вход в игру</h2>
-        <p>Введи свой ник из Телеграма (например, apatia111), чтобы загрузить профиль.</p>
+        <p>Введи свой ник из Телеграма, чтобы загрузить профиль.</p>
         <input type="text" id="login-input" class="input-field" placeholder="@username">
         <button class="action-btn" onclick="loginUser()">Войти</button>
-        <p style="font-size:12px; margin-top:15px; color:#555;">Если профиля нет — сначала напиши пару сообщений боту в группе.</p>
     </div>
 </div>
 
@@ -194,19 +193,35 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 </div>
 
 <script>
-// Твоя ссылка от Render уже вставлена сюда, ничего искать не надо!
 const API_BASE = 'https://rp-bot-5v7z.onrender.com'; 
-
 let userId = null;
 let userData = { username:'', xp:0, count:0 };
 
+// При загрузке проверяем: если зашли из ТГ - берем ID оттуда, иначе - из памяти
 window.addEventListener('load', () => {
-    const savedNick = localStorage.getItem('rp_nickname');
-    if (savedNick) {
+    let tgId = null;
+    try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            tgId = window.Telegram.WebApp.initDataUnsafe.user.id;
+        }
+    } catch(e) {}
+
+    const savedId = localStorage.getItem('rp_user_id');
+    
+    // Если есть ID из ТГ - используем его. Если нет, но есть сохраненный - используем сохраненный.
+    // Если вообще ничего нет - показываем экран входа.
+    if (tgId) {
+        userId = tgId;
         document.getElementById('login-screen').style.display = 'none';
-        userId = localStorage.getItem('rp_user_id');
         loadUserData(userId);
+    } else if (savedId) {
+        userId = savedId;
+        document.getElementById('login-screen').style.display = 'none';
+        loadUserData(userId);
+    } else {
+        document.getElementById('login-screen').style.display = 'flex';
     }
+    
     renderShop();
     loadRatings();
 });
@@ -214,7 +229,6 @@ window.addEventListener('load', () => {
 async function loginUser() {
     let nick = document.getElementById('login-input').value.trim();
     if (nick.startsWith('@')) nick = nick.substring(1);
-    
     if (!nick) { alert('Введи ник!'); return; }
 
     try {
@@ -222,7 +236,6 @@ async function loginUser() {
         if (r.ok) {
             const data = await r.json();
             userId = data.user_id;
-            localStorage.setItem('rp_nickname', nick);
             localStorage.setItem('rp_user_id', userId);
             document.getElementById('login-screen').style.display = 'none';
             loadUserData(userId);
@@ -235,7 +248,6 @@ async function loginUser() {
 }
 
 function logout() {
-    localStorage.removeItem('rp_nickname');
     localStorage.removeItem('rp_user_id');
     location.reload();
 }
