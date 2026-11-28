@@ -268,9 +268,13 @@ try {
   }
 } catch(e){ console.log('Не в Telegram, ок'); }
 
+// Если не в Telegram — берём id из URL ?id=..., иначе из localStorage
 const urlParams = new URLSearchParams(location.search);
-if (!userId) userId = urlParams.get('id') || localStorage.getItem('rp_user_id') || '5137746738';
-localStorage.setItem('rp_user_id', userId);
+if (!userId) {
+  // Если зашли не через Телеграм, берем ID из ссылки или памяти
+  userId = urlParams.get('id') || localStorage.getItem('rp_user_id');
+  if (userId) localStorage.setItem('rp_user_id', userId);
+}
 
 async function loadUserData() {
   try {
