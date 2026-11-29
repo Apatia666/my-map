@@ -46,7 +46,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);} .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
 .card-red{background:linear-gradient(135deg,#be123c,#f43f5e);} .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
 
-/* Цветная нижняя панель */
 .bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;}
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#888;font-size:11px;font-weight:600;cursor:pointer;padding:5px 15px; transition:.2s; border-radius:15px;}
 .nav-item.active{color:var(--accent-color); background: rgba(255,255,255,0.05);}
@@ -54,7 +53,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .nav-item:active span{ transform: scale(1.3); }
 .nav-item:hover span { transform: translateY(-3px); }
 
-/* Профиль и Аватарки */
 .profile-cover{height:220px;background:var(--accent-color);position:relative;overflow:hidden;display:flex;flex-wrap:wrap;opacity:.3;padding:10px;gap:10px;}
 .profile-avatar-large{width:100px;height:100px;border-radius:50%;background:var(--panel-bg);border:4px solid var(--bg-color);position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;font-size:50px;z-index:5; cursor:pointer; transition:.3s;}
 .profile-avatar-large:hover{ transform: translateX(-50%) scale(1.1); }
@@ -62,7 +60,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
 .profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
 
-/* Магазин и НФТ */
 .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
 .shop-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:16px;padding:15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between; transition:.3s;}
 .shop-item:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
@@ -70,18 +67,15 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .shop-item button{background:var(--accent-color);color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:700;margin:0 auto; transition:.2s;}
 .shop-item button:hover{ background: var(--gold); color: #000; }
 
-/* Мои НФТ */
 #nft-container{display:grid;grid-template-columns:1fr 1fr;gap:15px;text-align:center;}
 .owned-nft{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:12px;padding:15px;animation:float 4s infinite; cursor:pointer; transition:.2s;}
 .owned-nft:hover{ border-color: var(--gold); }
 .owned-nft img{width:60px;height:60px;object-fit:contain;}
 
-/* Уведомление о покупке */
 #purchase-toast{position:fixed;top: -100px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); border: 2px solid var(--gold); padding: 20px; border-radius: 20px; z-index: 1000; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
 #purchase-toast.show{ top: 20px; }
 #purchase-toast img{ width: 80px; animation: float 2s infinite; }
 
-/* Настройки */
 .setting-row{display:flex;flex-direction:column;gap:10px;padding:15px 0;border-bottom:1px solid var(--border-color);}
 .selector-row{display:flex;gap:10px;flex-wrap:wrap;}
 .sel-btn{padding:8px 15px; background:var(--panel-bg); border:1px solid var(--border-color); border-radius:10px; color:#fff; cursor:pointer;}
@@ -90,7 +84,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 </head>
 <body class="theme-blue">
 
-<!-- УВЕДОМЛЕНИЕ О ПОКУПКЕ -->
 <div id="purchase-toast">
     <h3 style="margin:0;color:var(--gold);">🎉 Поздравляем!</h3>
     <p style="margin:5px 0; font-size:14px;">Вы купили НФТ</p>
@@ -98,7 +91,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
     <h4 id="toast-name" style="margin:0;"></h4>
 </div>
 
-<!-- ЭКРАН ВХОДА -->
 <div id="login-screen" style="display:none;">
     <div class="login-box">
         <h2 style="color:var(--accent-color); margin-top:0;">Вход в игру</h2>
@@ -140,7 +132,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
   <div class="nav-item" onclick="openScreen('settings-screen')"><span id="gear-icon">⚙️</span><span id="lbl-set" style="font-size:11px;">Настройки</span></div>
 </div>
 
-<!-- ПРОФИЛЬ -->
 <div id="profile-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('profile-screen')">←</button><h2 class="screen-title" id="t-prof">Профиль</h2></div>
   <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
@@ -149,17 +140,14 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
     <div class="profile-content">
       <h2 id="profile-name">Загрузка...</h2>
       <button class="action-btn" style="background:#ef4444; width:auto; padding:8px 20px; font-size:14px; margin-bottom:20px;" onclick="logout()">Выйти</button>
-      
       <div class="profile-balance"><h3 style="margin:0;">Баланс</h3><p>🪙 <span id="profile-xp">0</span></p></div>
       <div class="profile-balance" style="margin-top:-10px;"><h3 style="margin:0;">Сообщений</h3><p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p></div>
-      
       <h3 style="text-align:left;margin-top:20px;" id="t-my-nft">Мои НФТ</h3>
       <div id="nft-container"></div>
     </div>
   </div>
 </div>
 
-<!-- КАРТА -->
 <div id="map-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('map-screen')">←</button><h2 class="screen-title" id="t-map">Карта Мира</h2></div>
   <div style="flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;">
@@ -167,13 +155,11 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
   </div>
 </div>
 
-<!-- МАГАЗИН -->
 <div id="shop-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('shop-screen')">←</button><h2 class="screen-title" id="t-shop">НФТ Стран</h2></div>
   <div style="padding:20px;overflow-y:auto;flex-grow:1;"><div class="shop-grid" id="shop-items-container"></div></div>
 </div>
 
-<!-- РЕЙТИНГИ -->
 <div id="rating-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('rating-screen')">←</button><h2 class="screen-title" id="t-rate">Рейтинги</h2></div>
   <div style="padding:20px;overflow-y:auto;flex-grow:1;">
@@ -186,11 +172,9 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
   </div>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <div id="settings-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('settings-screen')">←</button><h2 class="screen-title" id="t-set">Настройки</h2></div>
   <div style="padding:20px;overflow-y:auto;flex-grow:1;">
-    
     <div class="setting-row">
       <h4 id="t-lang">Язык</h4>
       <div class="selector-row">
@@ -219,6 +203,12 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
       </div>
     </div>
 
+    <div class="setting-row" style="margin-top:20px; border:none; background:var(--panel-bg); padding:15px; border-radius:15px;">
+      <h4 style="color:var(--gold); margin:0 0 10px 0;">🆘 Восстановление аккаунта</h4>
+      <p style="font-size:12px; color:#888; margin:0 0 10px 0;">Введите секретный код от администратора, если пропали очки.</p>
+      <input type="text" id="restore-code" class="input-field" placeholder="Введите код...">
+      <button class="action-btn" style="background:var(--gold); color:#000;" onclick="restoreAccount()">Восстановить</button>
+    </div>
   </div>
 </div>
 
@@ -229,7 +219,6 @@ let userData = { username:'', xp:0, count:0 };
 let currentLang = 'ru';
 let ownedNft = [];
 
-// ПЕРЕВОДЫ
 const translations = {
     ru: { main: "Главная", prof: "Профиль", set: "Настройки", shop: "НФТ Стран", map: "Карта Мира", rate: "Рейтинги", mynft: "Мои НФТ", rate_xp: "По очкам", rate_msg: "По сообщениям", lang: "Язык", col: "Цвет профиля", bg: "Фон профиля" },
     uk: { main: "Головна", prof: "Профіль", set: "Налаштування", shop: "НФТ Країн", map: "Карта Світу", rate: "Рейтинги", mynft: "Мої НФТ", rate_xp: "За очками", rate_msg: "За повідомленнями", lang: "Мова", col: "Колір профілю", bg: "Фон профілю" },
@@ -237,7 +226,6 @@ const translations = {
     il: { main: "ראשי", prof: "פרופיל", set: "הגדרות", shop: "מדינות NFT", map: "מפת העולם", rate: "דירוגים", mynft: "ה-NFT שלי", rate_xp: "לפי נקודות", rate_msg: "לפי הודעות", lang: "שפה", col: "צבע פרופיל", bg: "רקע פרופיל" }
 };
 
-// СЛОВАРЬ НФТ (Добавил Гросс)
 const shopCatalog = [
   { id:1, name:'Люменария', price:50,  img:'pink_country.png' },
   { id:2, name:'Негеция',   price:60,  img:'yellow_country.png' },
@@ -245,9 +233,7 @@ const shopCatalog = [
   { id:4, name:'Гросс',     price:90,  img:'gross_country.png' }
 ];
 
-// СТАРТ
 window.addEventListener('load', () => {
-    // Восстановление настроек
     const savedTheme = localStorage.getItem('rp_theme');
     if(savedTheme) document.body.className = savedTheme;
     const savedLang = localStorage.getItem('rp_lang');
@@ -255,7 +241,6 @@ window.addEventListener('load', () => {
     const savedBg = localStorage.getItem('rp_bg');
     fillProfileBg(savedBg || '🌌');
 
-    // Авторизация
     let tgId = null;
     try { if (window.Telegram?.WebApp?.initDataUnsafe?.user) tgId = window.Telegram.WebApp.initDataUnsafe.user.id; } catch(e){}
     const savedId = localStorage.getItem('rp_user_id');
@@ -295,7 +280,6 @@ async function loadUserData(id) {
             const data = await r.json();
             userData = data;
             
-            // ПРОМОКОД +10
             let bonusGiven = localStorage.getItem('rp_bonus_' + id);
             if (!bonusGiven) {
                 const res = await fetch(`${API_BASE}/api/give_bonus?id=${id}`);
@@ -318,7 +302,6 @@ function renderUser(data){
     document.getElementById('profile-xp').innerText = data.xp;
     document.getElementById('profile-count').innerText = data.count;
     
-    // Аватарка (сохраненная или случайная)
     const savedAvatar = localStorage.getItem('rp_avatar_' + data.username);
     const pool = ['🕵️','🐺','🦅','🐉','🦊','🐻','🦁','🐯','👽','🥷','🎩','🧙'];
     let h = 0; for (let c of (data.username||'x')) h = (h*31 + c.charCodeAt(0))|0;
@@ -330,7 +313,6 @@ function renderUser(data){
     renderMyNft();
 }
 
-// СМЕНА АВАТАРКИ
 function changeAvatar() {
     const newAv = prompt("Введи эмодзи для аватарки (например: 🦊, 👑, 🚀):");
     if (newAv && newAv.trim() !== "") {
@@ -340,7 +322,6 @@ function changeAvatar() {
     }
 }
 
-// МОИ НФТ (С анимацией покачивания)
 function renderMyNft() {
     const box = document.getElementById('nft-container');
     let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
@@ -364,7 +345,6 @@ function openScreen(id){
 function closeScreen(id){ document.getElementById(id).classList.remove('active'); }
 function closeAllScreens(){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); }
 
-// МАГАЗИН И ПОКУПКА
 function renderShop(){
   const box = document.getElementById('shop-items-container');
   box.innerHTML = shopCatalog.map(item => `
@@ -378,19 +358,16 @@ function renderShop(){
 
 function buyNft(id, name, price, img){
   if (userData.xp < price){ alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`); return; }
-  
   let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
   if (ownedIds.includes(id)) return alert('Уже куплено!');
   
   ownedIds.push(id);
   localStorage.setItem('rp_nft_' + userData.username, JSON.stringify(ownedIds));
-  
   userData.xp -= price;
   document.getElementById('ui-xp').innerText = userData.xp; 
   document.getElementById('profile-xp').innerText = userData.xp;
   renderMyNft();
 
-  // Анимация поздравления
   document.getElementById('toast-img').src = img;
   document.getElementById('toast-name').innerText = name;
   const toast = document.getElementById('purchase-toast');
@@ -398,7 +375,6 @@ function buyNft(id, name, price, img){
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-// РЕЙТИНГИ
 let ratingMode = 'xp';
 async function loadRatings(){
   const list = document.getElementById('rating-list');
@@ -422,7 +398,6 @@ function switchRating(mode, tab){
   ratingMode = mode; document.querySelectorAll('.sel-btn').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); loadRatings();
 }
 
-// НАСТРОЙКИ (Язык, Темы, Фон)
 function setTheme(theme){ document.body.className = theme; localStorage.setItem('rp_theme', theme); }
 
 function setLang(lang, btn) {
@@ -458,6 +433,23 @@ function fillProfileBg(emoji) {
     for (let i=0;i<60;i++){ const s = document.createElement('span'); s.innerText = emoji; bg.appendChild(s); }
 }
 
+async function restoreAccount() {
+    const code = document.getElementById('restore-code').value.trim();
+    if (!code) return alert('Введите код!');
+    
+    try {
+        const r = await fetch(`${API_BASE}/api/restore?id=${userId}&code=${code}`);
+        if (r.ok) {
+            const res = await r.json();
+            alert(`✅ Успешно! Вам начислено ${res.added_xp} очков и ${res.added_msg} сообщений.`);
+            loadUserData(userId);
+        } else {
+            alert('❌ Неверный код или ошибка.');
+        }
+    } catch(e) {
+        alert('Ошибка сети. Попробуйте позже.');
+    }
+}
 </script>
 </body>
 </html>
