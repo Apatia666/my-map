@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RP WORLD — Шпион РП</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ --bg-color:#0d1117; --panel-bg:#161b22; --text-color:#fff; --accent-color:#3b82f6; --gold:#fbbf24; --border-color:rgba(255,255,255,.1); }
+body.theme-blue{--accent-color:#3b82f6;} body.theme-green{--accent-color:#10b981;} body.theme-red{--accent-color:#ef4444;} body.theme-purple{--accent-color:#8b5cf6;} body.theme-gold{--accent-color:#f59e0b;}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-serif; background:var(--bg-color);color:var(--text-color); height:100%;width:100%;user-select:none; transition: background 0.3s; }
+
+@keyframes glow-btn { 0% { box-shadow: 0 0 5px var(--accent-color); } 50% { box-shadow: 0 0 20px var(--accent-color); } 100% { box-shadow: 0 0 5px var(--accent-color); } }
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+@keyframes spin-gear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:40;display:none;flex-direction:column;animation:slideDown .3s ease;}
+.screen.active{display:flex;}
+.screen-header{display:flex;align-items:center;padding:15px;gap:15px;background:var(--panel-bg);border-bottom:1px solid var(--border-color);z-index:10;}
+.back-btn{background:rgba(255,255,255,.1);border:none;color:#fff;width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer;transition:.2s;}
+.back-btn:hover{background:var(--accent-color); transform: scale(1.1);}
+.screen-title{font-size:20px;font-weight:800;margin:0;}
+
+#login-screen{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-color);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:var(--panel-bg);padding:30px;border-radius:20px;border:1px solid var(--border-color);width:100%;max-width:400px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.input-field{width:100%;padding:12px;margin-bottom:15px;background:rgba(0,0,0,.3);border:1px solid var(--border-color);color:#fff;border-radius:8px;font-family:'Montserrat';font-size:16px;outline:none;text-align:center;}
+.action-btn{width:100%;padding:12px;background:var(--accent-color);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px;transition:.2s;margin-bottom:10px; animation: glow-btn 3s infinite;}
+.action-btn:hover{ transform: scale(1.02); }
+
+#main-menu{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:15px;padding-bottom:110px;}
+.profile-header{display:flex;align-items:center;justify-content:space-between;background:var(--accent-color);padding:12px 20px;border-radius:20px;margin-bottom:10px;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.3);}
+.profile-header:hover{ transform: translateY(-2px); box-shadow:0 8px 25px rgba(0,0,0,.5); }
+.avatar{width:45px;height:45px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px; overflow:hidden; background-size: cover; background-position: center;}
+.nickname{font-weight:800;font-size:18px;}
+.tag{font-size:12px;color:rgba(255,255,255,.7);}
+.stats{display:flex;gap:5px;font-weight:800;font-size:18px;align-items:center;}
+
+.menu-card{border-radius:20px;padding:20px;position:relative;cursor:pointer;overflow:hidden;transition:all .3s ease;min-height:90px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.2);}
+.menu-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 0 25px var(--accent-color);}
+.menu-card:active{transform:scale(0.98);}
+.card-title{font-size:22px;font-weight:800;margin:0 0 5px;text-transform:uppercase;font-style:italic;z-index:2;}
+.card-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%) scale(1.5);font-size:40px;opacity:.9;z-index:3; transition:.3s; filter: grayscale(100%);}
+.menu-card:hover .card-icon{ transform: translateY(-50%) scale(1.8) rotate(10deg); filter: grayscale(0%); }
+.card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);} .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
+.card-red{background:linear-gradient(135deg,#be123c,#f43f5e);} .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
+
+.bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#555;font-size:11px;font-weight:600;cursor:pointer;padding:5px 15px; transition:.3s; border-radius:15px;}
+.nav-item .nav-icon { font-size:22px; transition: transform 0.3s, filter 0.3s; filter: grayscale(100%) opacity(0.5); }
+.nav-item.active{color:var(--accent-color); background: rgba(255,255,255,0.05);}
+.nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.2); }
+.nav-item:hover .nav-icon { transform: translateY(-3px); }
+
+.profile-header-bg{
+    height: 220px; position: relative; overflow: hidden;
+    background: var(--accent-color); display: flex; align-items: center; justify-content: center;
+}
+.bg-emoji { position: absolute; font-size: 30px; opacity: 0.15; pointer-events: none; }
+.profile-avatar-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.profile-avatar-large{
+    width:110px; height:110px; border-radius:50%; background:var(--panel-bg);
+    border:4px solid var(--bg-color); display:flex; align-items:center; justify-content:center;
+    font-size:55px; cursor:pointer; transition:.3s; background-size: cover; background-position: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 10;
+}
+.profile-avatar-large:hover{ transform: scale(1.05); border-color: var(--gold); }
+
+.nft-slot { position: absolute; width: 70px; height: 70px; z-index: 5; display: flex; align-items: center; justify-content: center; }
+.nft-slot img { width: 100%; height: 100%; object-fit: contain; animation: float 3s infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,0.4)); }
+.slot-0 { top: 5%; left: 50%; transform: translateX(-50%); }      
+.slot-1 { top: 50%; right: 15%; transform: translateY(-50%); }    
+.slot-2 { bottom: 5%; left: 50%; transform: translateX(-50%); }   
+.slot-3 { top: 50%; left: 15%; transform: translateY(-50%); }     
+
+.profile-content{padding:20px;text-align:center;}
+.profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
+.profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
+
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.shop-item{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:16px;padding:15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between; transition:.3s;}
+.shop-item:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.3);}
+.shop-item img.country-img{width:70px;height:70px;object-fit:contain;margin:10px auto;display:block;animation:float 3s ease-in-out infinite;}
+.shop-item button{background:var(--accent-color);color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:700;margin:0 auto; transition:.2s;}
+.shop-item button:hover{ background: var(--gold); color: #000; }
+
+#purchase-toast{position:fixed;top: -150px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); border: 2px solid var(--gold); padding: 20px; border-radius: 20px; z-index: 1000; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
+#purchase-toast.show{ top: 20px; }
+#purchase-toast img{ width: 80px; animation: float 2s infinite; }
+
+.setting-row{display:flex;flex-direction:column;gap:10px;padding:15px 0;border-bottom:1px solid var(--border-color);}
+.selector-row{display:flex;gap:10px;flex-wrap:wrap;}
+.sel-btn{padding:8px 15px; background:var(--panel-bg); border:1px solid var(--border-color); border-radius:10px; color:#fff; cursor:pointer; transition:.2s;}
+.sel-btn.active{ background:var(--accent-color); border-color:var(--accent-color);}
+.sel-btn:active{ transform: scale(0.95); }
+
+#avatar-upload { display: none; }
+
+#map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;}
+#map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;}
+#map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
+
+.map-tools {
+    position: absolute; top: 10px; left: 10px; z-index: 30;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.tool-btn {
+    width: 45px; height: 45px; border-radius: 12px;
+    background: rgba(22,27,34,.9); border: 1px solid var(--border-color);
+    color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; transition: .2s;
+}
+.tool-btn:hover { background: var(--accent-color); }
+.tool-btn.active { background: var(--accent-color); border-color: #fff; box-shadow: 0 0 15px var(--accent-color); }
+
+.map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
+.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s; display:flex; align-items: center; justify-content: center;}
+.map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
+
+#drawing-canvas { position: absolute; top: 0; left: 0; z-index: 15; pointer-events: none; }
+#drawing-canvas.active { pointer-events: auto; cursor: crosshair; }
+.map-label {
+    position: absolute; background: rgba(0,0,0,0.8); color: #fff; padding: 5px 10px;
+    border-radius: 8px; font-size: 14px; font-weight: bold; border: 2px solid var(--gold);
+    transform: translate(-50%, -100%); white-space: nowrap; z-index: 20;
+    pointer-events: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.legend-card {
+    background: var(--panel-bg); border: 1px solid var(--gold); border-radius: 20px; padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); margin-top: 10px;
+}
+.legend-title { color: var(--gold); font-size: 20px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; }
+.legend-name { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+.legend-desc { font-size: 14px; color: #aaa; margin-bottom: 15px; }
+.legend-footer { color: #666; font-size: 14px; font-weight: 600; margin-top: 20px; line-height: 1.5; }
+</style>
+</head>
+<body class="theme-blue">
+
+<input type="file" id="avatar-upload" accept="image/*" onchange="uploadAvatar(event)">
+
+<div id="purchase-toast">
+    <h3 style="margin:0;color:var(--gold);">🎉 Поздравляем!</h3>
+    <p style="margin:5px 0; font-size:14px;">Вы купили НФТ</p>
+    <img id="toast-img" src="">
+    <h4 id="toast-name" style="margin:0;"></h4>
+</div>
+
+<div id="login-screen" style="display:none;">
+    <div class="login-box">
+        <h2 style="color:var(--accent-color); margin-top:0;">Вход в игру</h2>
+        <p style="color:#888; font-size:14px;">Введи свой ник из Телеграма, чтобы загрузить профиль.</p>
+        <input type="text" id="login-input" class="input-field" placeholder="@username">
+        <button class="action-btn" onclick="loginUser()">Войти</button>
+    </div>
+</div>
+
+<div id="main-menu">
+  <div class="profile-header" onclick="openScreen('profile-screen')">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar" id="ui-avatar">👤</div>
+      <div>
+        <div class="nickname" id="ui-nickname">Загрузка...</div>
+        <div class="tag" id="ui-tag">@telegram</div>
+      </div>
+    </div>
+    <div class="stats"><div class="stat-item">🪙 <span id="ui-xp">0</span></div></div>
+  </div>
+
+  <div class="menu-card card-purple" onclick="openScreen('shop-screen')">
+    <h2 class="card-title">НФТ СТРАН</h2><div class="card-icon">🗺️</div>
+  </div>
+  <div class="menu-card card-blue" onclick="openScreen('map-screen')">
+    <h2 class="card-title">КАРТА МИРА</h2><div class="card-icon">🌍</div>
+  </div>
+  <div class="menu-card card-red" onclick="openScreen('rating-screen')">
+    <h2 class="card-title">РЕЙТИНГИ</h2><div class="card-icon">🏆</div>
+  </div>
+  <div class="menu-card card-gold" onclick="openScreen('settings-screen')">
+    <h2 class="card-title">НАСТРОЙКИ</h2><div class="card-icon">⚙️</div>
+  </div>
+  
+  <div class="legend-card">
+      <div class="legend-title">🏆 Легенды РП</div>
+      <div class="legend-name">Кирилл - Расшатай 🎖️</div>
+      <div class="legend-name">Элми - ЭЙ/Люменария 🎖️</div>
+      <div class="legend-footer">
+          Благодарим этих людей за вклад в проект РП,<br> будем помнить и чтить. Вы были и остаётесь лучшими 🫡❤️
+      </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="closeAllScreens()"><span class="nav-icon">🏠</span><span id="lbl-main">Главная</span></div>
+  <div class="nav-item" onclick="openScreen('profile-screen')"><span class="nav-icon">👤</span><span id="lbl-prof">Профиль</span></div>
+  <div class="nav-item" onclick="openScreen('settings-screen')"><span class="nav-icon" id="gear-icon">⚙️</span><span id="lbl-set">Настройки</span></div>
+</div>
+
+<div id="profile-screen" class="screen">
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('profile-screen')">←</button><h2 class="screen-title" id="t-prof">Профиль</h2></div>
+  <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
+    <div class="profile-header-bg" id="profile-bg">
+        <div class="profile-avatar-wrap">
+            <div id="nft-slots-container"></div>
+            <div class="profile-avatar-large" id="profile-avatar" onclick="document.getElementById('avatar-upload').click()">👤</div>
+        </div>
+    </div>
+    <div class="profile-content">
+      <h2 id="profile-name">Загрузка...</h2>
+      <button class="action-btn" style="background:#ef4444; width:auto; padding:8px 20px; font-size:14px; margin-bottom:20px;" onclick="logout()">Выйти</button>
+      <div class="profile-balance">
+        <h3 style="margin:0;">Баланс 🪙</h3>
+        <p>🪙 <span id="profile-xp">0</span></p>
+      </div>
+      <div class="profile-balance" style="margin-top:-10px;">
+        <h3 style="margin:0;">Сообщений 💬</h3>
+        <p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="map-screen" class="screen">
+  <div class="screen-header">
+      <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
+      <h2 class="screen-title" id="t-map">Карта Мира</h2>
+  </div>
+  <div id="map-wrap">
+    <div class="map-tools">
+        <button class="tool-btn" id="tool-draw" onclick="setTool('draw')" title="Рисовать">✏️</button>
+        <button class="tool-btn" id="tool-pin" onclick="setTool('pin')" title="Метка">📍</button>
+        <button class="tool-btn" id="tool-color" onclick="cycleColor()" title="Сменить цвет" style="background:#ef4444;">🎨</button>
+        <button class="tool-btn" onclick="undoAction()" title="Отменить">↩️</button>
+        <button class="tool-btn" onclick="clearMap()" title="Очистить всё">🗑️</button>
+    </div>
+    <div id="map-stage">
+      <img src="map.jpg" id="map-img" alt="Карта">
+      <canvas id="drawing-canvas"></canvas>
+      <div id="labels-container"></div>
+    </div>
+    <div class="map-controls">
+      <button class="map-btn" onclick="zoomMap(1.2)">+</button>
+      <button class="map-btn" onclick="zoomMap(0.8)">−</button>
+      <button class="map-btn" onclick="resetMap()" style="font-size:14px;">⟲</button>
+    </div>
+  </div>
+</div>
+
+<div id="shop-screen" class="screen">
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('shop-screen')">←</button><h2 class="screen-title" id="t-shop">НФТ Стран</h2></div>
+  <div style="padding:20px;overflow-y:auto;flex-grow:1;"><div class="shop-grid" id="shop-items-container"></div></div>
+</div>
+
+<div id="rating-screen" class="screen">
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('rating-screen')">←</button><h2 class="screen-title" id="t-rate">Рейтинги</h2></div>
+  <div style="padding:20px;overflow-y:auto;flex-grow:1;">
+    <div style="display:flex;gap:10px;margin-bottom:15px; overflow-x:auto;">
+      <div class="sel-btn active" onclick="switchRating('xp',this)" id="t-rate-xp">По очкам</div>
+      <div class="sel-btn" onclick="switchRating('count',this)" id="t-rate-msg">По сообщениям</div>
+      <div class="sel-btn" onclick="openCountryRating(this)">Рейтинги стран</div>
+    </div>
+    <div id="rating-list"></div>
+    <div id="country-rating-block" style="display:none;">
+        <div class="country-tabs" id="country-tabs-container"></div>
+        <div id="country-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settings-screen" class="screen">
+  <div class="screen-header"><button class="back-btn" onclick="closeScreen('settings-screen')">←</button><h2 class="screen-title" id="t-set">Настройки</h2></div>
+  <div style="padding:20px;overflow-y:auto;flex-grow:1;">
+    <div class="setting-row">
+      <h4 id="t-lang">Язык</h4>
+      <div class="selector-row">
+        <button class="sel-btn active" onclick="setLang('ru', this)">🇷🇺 Рус</button>
+        <button class="sel-btn" onclick="setLang('uk', this)">🇺🇦 Укр</button>
+        <button class="sel-btn" onclick="setLang('kz', this)">🇰🇿 Каз</button>
+        <button class="sel-btn" onclick="setLang('il', this)">🇮🇱 Ивр</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <h4 id="t-col">Цвет профиля</h4>
+      <div class="selector-row">
+        <div style="width:34px;height:34px;border-radius:50%;background:#3b82f6;cursor:pointer;" onclick="setTheme('theme-blue')"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#10b981;cursor:pointer;" onclick="setTheme('theme-green')"></div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#ef4444;cursor:pointer;" onclick="setTheme('theme-red')"></div>
+      </div>
+    </div>
+    <div class="setting-row">
+      <h4 id="t-bg">Фон профиля</h4>
+      <div class="selector-row">
+        <button class="sel-btn" onclick="setBgEmoji('🌌', this)">🌌 Космос</button>
+        <button class="sel-btn" onclick="setBgEmoji('🔥', this)">🔥 Огонь</button>
+        <button class="sel-btn" onclick="setBgEmoji('🐺', this)">🐺 Волки</button>
+      </div>
+    </div>
+    <div class="setting-row" style="margin-top:20px; border:none; background:var(--panel-bg); padding:15px; border-radius:15px;">
+      <h4 style="color:var(--gold); margin:0 0 10px 0;">🆘 Восстановление аккаунта</h4>
+      <p style="font-size:12px; color:#888; margin:0 0 10px 0;">Введите секретный код от администратора, если пропали очки.</p>
+      <input type="text" id="restore-code" class="input-field" placeholder="Введите код...">
+      <button class="action-btn" style="background:var(--gold); color:#000;" onclick="restoreAccount()">Восстановить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'https://rp-bot-5v7z.onrender.com'; 
+let userId = null;
+let userData = { username:'', xp:0, count:0 };
+
+const shopCatalog = [
+  { id:1, name:'Люменария', price:50,  img:'pink_country.png' },
+  { id:2, name:'Негеция',   price:60,  img:'yellow_country.png' },
+  { id:3, name:'Ярландия',  price:70,  img:'blue_country.png' },
+  { id:4, name:'Гросс',     price:90,  img:'gross_country.png' }
+];
+
+const countryData = {
+    "ВВП": ["Люменария — $38,6 трлн","Аустра — $27,5 трлн","Негеция — $26,3 трлн","Вергилия — $11,4 трлн","Ярландия — $4,8 трлн","Просперия — $3,7 трлн","Гросс — $3,2 трлн","Критания — $2,6 трлн","Роха — $1,8 трлн","Эшкирия — $1,4 трлн","Новая Кайландия — $970 млрд","Расшатай — $925 млрд","Энландия — $740 млрд","Мантия — $630 млрд","Этрория — $315 млрд","Асмаин — $280 млрд","Хисолия — $240 млрд","Урия — $190 млрд","Гайяна — $155 млрд","Пагристан — $105 млрд","Северный Сапах — $95 млрд","Южный Сапах — $80 млрд","Ферондия — $50 млрд"],
+    "ВВП на душу": ["Этрория — $175 000","Люменария — $172 900","Негеция — $164 600","Аустра — $127 100","Вергилия — $67 700","Ярландия — $58 000","Ферондия — $53 800","Гросс — $47 700","Урия — $44 200","Роха — $36 700","Критания — $30 800","Мантия — $29 600","Эшкирия — $27 300","Южный Сапах — $23 500","Просперия — $20 500","Северный Сапах — $20 200","Энландия — $20 200","Асмаин — $15 900","Новая Кайландия — $15 300","Расшатай — $8 900","Хисолия — $6 300","Гайяна — $2 900","Пагристан — $1 900"],
+    "Население": ["Люменария — 238,3 млн","Аустра — 224,1 млн","Просперия — 195,2 млн","Вергилия — 170,6 млн","Негеция — 168,9 млн","Расшатай — 110,9 млн","Критания — 91,7 млн","Ярландия — 88,1 млн","Гросс — 76,8 млн","Новая Кайландия — 68,9 млн","Пагристан — 58,9 млн","Гайяна — 57,1 млн","Эшкирия — 56,9 млн","Роха — 55,8 млн","Хисолия — 44,8 млн","Энландия — 43,9 млн","Мантия — 27,8 млн","Асмаин — 18,1 млн","Северный Сапах — 5,1 млн","Урия — 5,9 млн","Южный Сапах — 3,9 млн","Этрория — 2,8 млн","Ферондия — 920 тыс."],
+    "Армия": ["Люменария","Аустра","Негеция","Критания","Вергилия","Расшатай","Просперия","Ярландия","Роха","Эшкирия","Новая Кайландия","Гайяна","Гросс","Хисолия","Пагристан","","Энландия","Урия","Асмаин","Северный Сапах","Южный Сапах","Этрория","Ферондия"],
+    "Продолж. жизни": ["Урия — 92,7 лет","Люменария — 92,0 лет","Ярландия — 90,7 лет","Негеция — 89,8 лет","Гросс — 87,7 лет","Ферондия — 85,6 лет","Этрория — 85,1 лет","Мантия — 84,8 лет","Энландия — 83,4 лет","Аустра — 82,3 года","Асмаин — 81,2 года","Критания — 79,3 года","Вергилия — 78,7 лет","Роха — 77,6 лет","Хисолия — 75,8 лет","Новая Кайландия — 74,6 лет","Просперия — 74,2 года","Эшкирия — 72,4 года","Расшатай — 71,4 года","Северный Сапах — 70,6 лет","Южный Сапах — 70,4 года","Пагристан — 67,2 года","Гайяна — 64,7 лет"],
+    "Счастье": ["Гросс","Урия","Асмаин","Этрория","Мантия","Энландия","Люменария","Негеция","Ярландия","Роха","Ферондия","Хисолия","Просперия","Вергилия","Эшкирия","Новая Кайландия","Расшатай","Аустра","Северный Сапах","Южный Сапах","Пагристан","Гайяна","Критания"],
+    "Безопасность": ["Урия","Этрория","Гросс","Мантия","Ферондия","Хисолия","Асмаин","Энландия","Ярландия","Люменария","Негеция","Просперия","Роха","Новая Кайландия","Расшатай","Эшкирия","Вергилия","Южный Сапах","Северный Сапах","Пагристан","Гайяна","Критания","Аустра"],
+    "Образование": ["Люменария","Негеция","Гросс","Ярландия","Мантия","Этрория","Вергилия","Энландия","Ферондия","Роха","Новая Кайландия","Аустра","Асмаин","Урия","Хисолия","Просперия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
+    "Медицина": ["Люменария","Негеция","Ярландия","Вергилия","Гросс","Роха","Аустра","Мантия","Этрория","Энландия","Просперия","Урия","Асмаин","Хисолия","Ферондия","Новая Кайландия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
+    "IQ": ["Люменария","Негеция","Вергилия","Гросс","Ярландия","Критания","Аустра","Мантия","Асмаин","Урия","Этрория","Роха","Новая Кайландия","Ферондия","Эшкирия","Просперия","Энландия","Хисолия","Расшатай","Северный Сапах","Южный Сапах","Пагристан","Гайяна"]
+};
+
+window.addEventListener('load', () => {
+    const savedTheme = localStorage.getItem('rp_theme');
+    if(savedTheme) document.body.className = savedTheme;
+    const savedBg = localStorage.getItem('rp_bg');
+    fillProfileBg(savedBg || '🔥');
+
+    let tgId = null;
+    try { if (window.Telegram?.WebApp?.initDataUnsafe?.user) tgId = window.Telegram.WebApp.initDataUnsafe.user.id; } catch(e){}
+    const savedId = localStorage.getItem('rp_user_id');
+    
+    if (tgId || savedId) {
+        userId = tgId || savedId;
+        document.getElementById('login-screen').style.display = 'none';
+        loadUserData(userId);
+    } else {
+        document.getElementById('login-screen').style.display = 'flex';
+    }
+    renderShop();
+    loadRatings();
+    renderCountryTabs();
+    initMapTools();
+});
+
+async function loginUser() {
+    let nick = document.getElementById('login-input').value.trim().replace('@','');
+    if (!nick) return alert('Введи ник!');
+    try {
+        const r = await fetch(`${API_BASE}/api/find_user?nickname=${nick}`);
+        if (r.ok) {
+            const data = await r.json();
+            userId = data.user_id;
+            localStorage.setItem('rp_user_id', userId);
+            document.getElementById('login-screen').style.display = 'none';
+            loadUserData(userId);
+        } else { alert('Игрок не найден. Напиши боту в группе!'); }
+    } catch(e) { alert('Ошибка сети.'); }
+}
+
+function logout() { localStorage.removeItem('rp_user_id'); location.reload(); }
+
+async function loadUserData(id) {
+    try {
+        const r = await fetch(`${API_BASE}/api/get_user?id=${id}`);
+        if (r.ok) {
+            const data = await r.json();
+            userData = data;
+            let bonusGiven = localStorage.getItem('rp_bonus_' + id);
+            if (!bonusGiven) {
+                const res = await fetch(`${API_BASE}/api/give_bonus?id=${id}`);
+                if (res.ok) {
+                    localStorage.setItem('rp_bonus_' + id, 'true');
+                    userData.xp += 10;
+                    setTimeout(() => alert('🎁 Вам подарок за первый вход: +10 очков!'), 500);
+                }
+            }
+            renderUser(userData);
+        }
+    } catch(e) { console.log('Ошибка API'); }
+}
+
+function renderUser(data){
+    document.getElementById('ui-nickname').innerText = data.username;
+    document.getElementById('ui-xp').innerText = data.xp;
+    document.getElementById('ui-tag').innerText = '@' + data.username;
+    document.getElementById('profile-name').innerText = data.username;
+    document.getElementById('profile-xp').innerText = data.xp;
+    document.getElementById('profile-count').innerText = data.count;
+    
+    const savedAvatar = localStorage.getItem('rp_avatar_' + data.username);
+    if (savedAvatar) {
+        document.getElementById('profile-avatar').style.backgroundImage = `url(${savedAvatar})`;
+        document.getElementById('ui-avatar').style.backgroundImage = `url(${savedAvatar})`;
+        document.getElementById('profile-avatar').innerText = '';
+        document.getElementById('ui-avatar').innerText = '';
+    } else {
+        const pool = ['🕵️','🐺','🦅','🐉','🦊','🐻','🦁','🐯','👽','🥷','🎩','🧙'];
+        let h = 0; for (let c of (data.username||'x')) h = (h*31 + c.charCodeAt(0))|0;
+        const finalAvatar = pool[Math.abs(h) % pool.length];
+        document.getElementById('profile-avatar').innerText = finalAvatar;
+        document.getElementById('ui-avatar').innerText = finalAvatar;
+        document.getElementById('profile-avatar').style.backgroundImage = 'none';
+        document.getElementById('ui-avatar').style.backgroundImage = 'none';
+    }
+    renderNearNft();
+}
+
+function renderNearNft() {
+    let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
+    const container = document.getElementById('nft-slots-container');
+    container.innerHTML = '';
+    const displayIds = ownedIds.slice(0, 4);
+
+    displayIds.forEach((id, index) => {
+        const item = shopCatalog.find(c => c.id === id);
+        if (item) {
+            const slot = document.createElement('div');
+            slot.className = `nft-slot slot-${index}`;
+            slot.innerHTML = `<img src="${item.img}">`;
+            container.appendChild(slot);
+        }
+    });
+}
+
+function uploadAvatar(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Img = e.target.result;
+        localStorage.setItem('rp_avatar_' + userData.username, base64Img);
+        document.getElementById('profile-avatar').style.backgroundImage = `url(${base64Img})`;
+        document.getElementById('ui-avatar').style.backgroundImage = `url(${base64Img})`;
+        document.getElementById('profile-avatar').innerText = '';
+        document.getElementById('ui-avatar').innerText = '';
+    };
+    reader.readAsDataURL(file);
+}
+
+function openScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  
+  if(id === 'profile-screen') document.querySelectorAll('.nav-item')[1].classList.add('active');
+  else if(id === 'settings-screen') {
+      document.querySelectorAll('.nav-item')[2].classList.add('active');
+      const gear = document.getElementById('gear-icon');
+      gear.style.animation = 'none'; void gear.offsetWidth; gear.style.animation = 'spin-gear 0.5s ease';
+  } else document.querySelectorAll('.nav-item')[0].classList.add('active');
+  
+  if (id === 'rating-screen') loadRatings();
+}
+
+function closeScreen(id){ document.getElementById(id).classList.remove('active'); }
+function closeAllScreens(){ 
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); 
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.nav-item')[0].classList.add('active');
+}
+
+function renderShop(){
+  const box = document.getElementById('shop-items-container');
+  box.innerHTML = shopCatalog.map(item => `
+    <div class="shop-item">
+      <img src="${item.img}" class="country-img" alt="${item.name}">
+      <h4 style="margin:5px 0;">${item.name}</h4>
+      <p style="color:#fbbf24;font-weight:bold;margin:6px 0;">${item.price} 🪙</p>
+      <button onclick="buyNft(${item.id}, '${item.name}', ${item.price}, '${item.img}')">Купить</button>
+    </div>`).join('');
+}
+
+function buyNft(id, name, price, img){
+  if (userData.xp < price){ alert(`Недостаточно очков! Нужно ${price} 🪙, у тебя ${userData.xp}.`); return; }
+  let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
+  if (ownedIds.includes(id)) return alert('Уже куплено!');
+  
+  ownedIds.push(id);
+  localStorage.setItem('rp_nft_' + userData.username, JSON.stringify(ownedIds));
+  userData.xp -= price;
+  document.getElementById('ui-xp').innerText = userData.xp; 
+  document.getElementById('profile-xp').innerText = userData.xp;
+  renderNearNft();
+
+  document.getElementById('toast-img').src = img;
+  document.getElementById('toast-name').innerText = name;
+  const toast = document.getElementById('purchase-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+let ratingMode = 'xp';
+async function loadRatings(){
+  document.getElementById('rating-list').style.display = 'block';
+  document.getElementById('country-rating-block').style.display = 'none';
+
+  const list = document.getElementById('rating-list');
+  list.innerHTML = '<p style="color:#666;">Загрузка...</p>';
+  try {
+    const r = await fetch(`${API_BASE}/api/top`);
+    const users = await r.json();
+    if (!users.length){ list.innerHTML = '<p style="color:#666;">Пока нет данных</p>'; return; }
+    const sorted = [...users].sort((a,b)=> (b[ratingMode]||0) - (a[ratingMode]||0));
+    list.innerHTML = sorted.map((u,i)=>{
+      const val = ratingMode==='xp' ? `${u.xp} 🪙` : `${u.count} 💬`;
+      return `<div style="display:flex;justify-content:space-between;padding:10px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;">
+        <div style="font-weight:800;color:var(--gold);">#${i+1}</div>
+        <div style="flex:1;margin-left:10px;font-weight:600;">${u.username}</div>
+        <div style="color:var(--accent-color);font-weight:700;">${val}</div>
+      </div>`;
+    }).join('');
+  } catch(e){ list.innerHTML = '<p style="color:#666;">Нет связи с сервером.</p>'; }
+}
+
+function switchRating(mode, tab){
+  ratingMode = mode; 
+  document.querySelectorAll('#rating-screen .sel-btn').forEach(t=>t.classList.remove('active')); 
+  tab.classList.add('active'); 
+  loadRatings();
+}
+
+function renderCountryTabs() {
+    const container = document.getElementById('country-tabs-container');
+    container.innerHTML = '';
+    Object.keys(countryData).forEach((category, index) => {
+        const btn = document.createElement('div');
+        btn.className = 'country-tab' + (index === 0 ? ' active' : '');
+        btn.innerText = category;
+        btn.onclick = () => showCountryCategory(category, btn);
+        container.appendChild(btn);
+    });
+}
+
+function openCountryRating(btn) {
+    document.querySelectorAll('#rating-screen .sel-btn').forEach(t=>t.classList.remove('active')); 
+    btn.classList.add('active');
+    document.getElementById('rating-list').style.display = 'none';
+    document.getElementById('country-rating-block').style.display = 'block';
+    showCountryCategory(Object.keys(countryData)[0], document.querySelector('.country-tab'));
+}
+
+function showCountryCategory(category, tabBtn) {
+    document.querySelectorAll('.country-tab').forEach(t=>t.classList.remove('active'));
+    tabBtn.classList.add('active');
+    const data = countryData[category];
+    const list = document.getElementById('country-list');
+    list.innerHTML = data.map((item, i) => {
+        if(!item) return '';
+        return `<div style="display:flex;justify-content:space-between;padding:10px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;">
+            <div style="font-weight:800;color:var(--gold);">#${i+1}</div>
+            <div style="flex:1;margin-left:10px;font-weight:600;">${item}</div>
+        </div>`;
+    }).join('');
+}
+
+function setTheme(theme){ document.body.className = theme; localStorage.setItem('rp_theme', theme); }
+function setLang(lang, btn) {
+    document.querySelectorAll('#settings-screen .sel-btn').forEach(b => {
+        if(b.innerText.includes('Рус') || b.innerText.includes('Укр') || b.innerText.includes('Каз') || b.innerText.includes('Ивр')) b.classList.remove('active');
+    });
+    if(btn) btn.classList.add('active');
+}
+
+function setBgEmoji(emoji, btn) {
+    localStorage.setItem('rp_bg', emoji);
+    fillProfileBg(emoji);
+    document.querySelectorAll('#settings-screen .sel-btn').forEach(b => {
+        if(b.innerText.includes('Космос') || b.innerText.includes('Огонь') || b.innerText.includes('Волки')) b.classList.remove('active');
+    });
+    if(btn) btn.classList.add('active');
+}
+
+function fillProfileBg(emoji) {
+    const bg = document.getElementById('profile-bg'); 
+    const wrap = bg.querySelector('.profile-avatar-wrap');
+    bg.innerHTML = '';
+    bg.appendChild(wrap);
+    for (let i=0; i<40; i++){
+        const s = document.createElement('span'); 
+        s.innerText = emoji; 
+        s.className = 'bg-emoji';
+        s.style.left = Math.random() * 90 + '%';
+        s.style.top = Math.random() * 90 + '%';
+        s.style.transform = `rotate(${Math.random() * 360}deg)`;
+        s.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        bg.appendChild(s); 
+    }
+}
+
+async function restoreAccount() {
+    const code = document.getElementById('restore-code').value.trim();
+    if (!code) return alert('Введите код!');
+    try {
+        const r = await fetch(`${API_BASE}/api/restore?id=${userId}&code=${code}`);
+        if (r.ok) {
+            const res = await r.json();
+            alert(`✅ Успешно! Вам начислено ${res.added_xp} очков и ${res.added_msg} сообщений.`);
+            loadUserData(userId);
+        } else { alert('❌ Неверный код или ошибка.'); }
+    } catch(e) { alert('Ошибка сети. Попробуйте позже.'); }
+}
+
+/* ================= КАРТА, РИСОВАНИЕ И МЕТКИ ================= */
+let mapScale = 1, mapX = 0, mapY = 0, isDragging = false, startX = 0, startY = 0;
+let currentTool = 'pan'; 
+let currentColor = '#ef4444';
+const colors = ['#ef4444', '#3b82f6', '#10b981', '#fbbf24', '#8b5cf6', '#ffffff'];
+let colorIndex = 0;
+
+const stage = document.getElementById('map-stage');
+const wrap  = document.getElementById('map-wrap');
+const canvas = document.getElementById('drawing-canvas');
+const ctx = canvas.getContext('2d');
+let isDrawing = false;
+
+function applyMapTransform(){ 
+    stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; 
+}
+
+function zoomMap(factor){ mapScale = Math.min(5, Math.max(0.5, mapScale * factor)); applyMapTransform(); }
+function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
+
+document.getElementById('map-img').onload = function() {
+    canvas.width = this.naturalWidth;
+    canvas.height = this.naturalHeight;
+    canvas.style.width = this.naturalWidth + 'px';
+    canvas.style.height = this.naturalHeight + 'px';
+};
+
+function initMapTools() {
+    wrap.addEventListener('mousedown', e=>{ 
+        if(currentTool !== 'pan') return;
+        isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; 
+        wrap.style.cursor = 'grabbing';
+    });
+    wrap.addEventListener('mousemove', e=>{ 
+        if (!isDragging || currentTool !== 'pan') return; 
+        mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); 
+    });
+    window.addEventListener('mouseup', ()=> { isDragging = false; wrap.style.cursor = 'grab'; });
+
+    wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+
+    canvas.addEventListener('mousedown', e => {
+        if(currentTool !== 'draw') return;
+        isDrawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    });
+
+    canvas.addEventListener('mousemove', e => {
+        if(!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+    stage.addEventListener('click', e => {
+        if(currentTool !== 'pin') return;
+        const rect = stage.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const text = prompt("Введите текст для метки (оставьте пустым для простой точки):");
+        if (text === null) return; 
+
+        const label = document.createElement('div');
+        label.className = 'map-label';
+        label.style.left = x + 'px';
+        label.style.top = y + 'px';
+        label.style.borderColor = currentColor;
+        label.innerText = text || '•';
+        
+        const labelsContainer = document.getElementById('labels-container');
+        labelsContainer.appendChild(label);
+        saveMapData();
+    });
+}
+
+function setTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    
+    if (tool === 'pan') {
+        wrap.style.cursor = 'grab';
+        canvas.classList.remove('active');
+    } else if (tool === 'draw') {
+        wrap.style.cursor = 'crosshair';
+        canvas.classList.add('active');
+        document.getElementById('tool-draw').classList.add('active');
+    } else if (tool === 'pin') {
+        wrap.style.cursor = 'crosshair';
+        canvas.classList.remove('active');
+        document.getElementById('tool-pin').classList.add('active');
+    }
+}
+
+function cycleColor() {
+    colorIndex = (colorIndex + 1) % colors.length;
+    currentColor = colors[colorIndex];
+    document.getElementById('tool-color').style.background = currentColor;
+}
+
+function undoAction() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const labels = document.getElementById('labels-container');
+    if (labels.lastChild) labels.removeChild(labels.lastChild);
+    saveMapData();
+}
+
+function clearMap() {
+    if(confirm('Очистить всю карту?')) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('labels-container').innerHTML = '';
+        saveMapData();
+    }
+}
+
+function saveMapData() {
+    const labels = [];
+    document.querySelectorAll('.map-label').forEach(l => {
+        labels.push({ text: l.innerText, left: l.style.left, top: l.style.top, color: l.style.borderColor });
+    });
+    localStorage.setItem('rp_map_labels', JSON.stringify(labels));
+}
+
+window.addEventListener('load', () => {
+    const savedLabels = JSON.parse(localStorage.getItem('rp_map_labels') || '[]');
+    const container = document.getElementById('labels-container');
+    savedLabels.forEach(l => {
+        const label = document.createElement('div');
+        label.className = 'map-label';
+        label.style.left = l.left;
+        label.style.top = l.top;
+        label.style.borderColor = l.color;
+        label.innerText = l.text;
+        container.appendChild(label);
+    });
+});
+</script>
+</body>
+</html>
