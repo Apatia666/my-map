@@ -45,6 +45,7 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .menu-card:hover .card-icon{ transform: translateY(-50%) scale(1.8) rotate(10deg); filter: grayscale(0%); }
 .card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);} .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
 .card-red{background:linear-gradient(135deg,#be123c,#f43f5e);} .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
+.card-legend{background:linear-gradient(135deg,#111,#333); border: 1px solid var(--gold);}
 
 .bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;}
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#555;font-size:11px;font-weight:600;cursor:pointer;padding:5px 15px; transition:.3s; border-radius:15px;}
@@ -97,18 +98,47 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 
 #avatar-upload { display: none; }
 
-#map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;}
-#map-wrap:active{cursor:grabbing;}
+/* КАРТА И ИНСТРУМЕНТЫ */
+#map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;}
 #map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;}
 #map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
+
+/* Инструменты карты */
+.map-tools {
+    position: absolute; top: 10px; left: 10px; z-index: 30;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.tool-btn {
+    width: 45px; height: 45px; border-radius: 12px;
+    background: rgba(22,27,34,.9); border: 1px solid var(--border-color);
+    color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; transition: .2s;
+}
+.tool-btn:hover { background: var(--accent-color); }
+.tool-btn.active { background: var(--accent-color); border-color: #fff; box-shadow: 0 0 15px var(--accent-color); }
+
 .map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
-.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s;}
+.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s; display:flex; align-items: center; justify-content: center;}
 .map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
 
-/* Новые стили для рейтинга стран */
-.country-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-.country-tab { padding: 6px 12px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; cursor: pointer; }
-.country-tab.active { background: var(--accent-color); border-color: var(--accent-color); }
+#drawing-canvas { position: absolute; top: 0; left: 0; z-index: 15; pointer-events: none; }
+#drawing-canvas.active { pointer-events: auto; cursor: crosshair; }
+.map-label {
+    position: absolute; background: rgba(0,0,0,0.8); color: #fff; padding: 5px 10px;
+    border-radius: 8px; font-size: 14px; font-weight: bold; border: 2px solid var(--gold);
+    transform: translate(-50%, -100%); white-space: nowrap; z-index: 20;
+    pointer-events: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+/* Легенды */
+.legend-card {
+    background: var(--panel-bg); border: 1px solid var(--gold); border-radius: 20px; padding: 20px; text-align: center;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); margin-top: 10px;
+}
+.legend-title { color: var(--gold); font-size: 20px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; }
+.legend-name { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+.legend-desc { font-size: 14px; color: #aaa; margin-bottom: 15px; }
+.legend-footer { color: #666; font-size: 14px; font-weight: 600; margin-top: 20px; line-height: 1.5; }
 </style>
 </head>
 <body class="theme-blue">
@@ -155,6 +185,16 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
   <div class="menu-card card-gold" onclick="openScreen('settings-screen')">
     <h2 class="card-title">НАСТРОЙКИ</h2><div class="card-icon">⚙️</div>
   </div>
+  
+  <!-- НОВАЯ КАРТОЧКА ЛЕГЕНДЫ -->
+  <div class="legend-card">
+      <div class="legend-title">🏆 Легенды РП</div>
+      <div class="legend-name">Кирилл - Расшатай 🎖️</div>
+      <div class="legend-name">Элми - ЭЙ/Люменария 🎖️</div>
+      <div class="legend-footer">
+          Благодарим этих людей за вклад в проект РП,<br> будем помнить и чтить. Вы были и остаётесь лучшими 🫡❤️
+      </div>
+  </div>
 </div>
 
 <div class="bottom-nav">
@@ -188,11 +228,27 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 </div>
 
 <div id="map-screen" class="screen">
-  <div class="screen-header"><button class="back-btn" onclick="closeScreen('map-screen')">←</button><h2 class="screen-title" id="t-map">Карта Мира</h2></div>
+  <div class="screen-header">
+      <button class="back-btn" onclick="closeScreen('map-screen')">←</button>
+      <h2 class="screen-title" id="t-map">Карта Мира</h2>
+  </div>
   <div id="map-wrap">
+    
+    <!-- Панель инструментов карты -->
+    <div class="map-tools">
+        <button class="tool-btn" id="tool-draw" onclick="setTool('draw')" title="Рисовать">✏️</button>
+        <button class="tool-btn" id="tool-pin" onclick="setTool('pin')" title="Метка">📍</button>
+        <button class="tool-btn" id="tool-color" onclick="cycleColor()" title="Сменить цвет" style="background:#ef4444;">🎨</button>
+        <button class="tool-btn" onclick="undoAction()" title="Отменить">↩️</button>
+        <button class="tool-btn" onclick="clearMap()" title="Очистить всё">🗑️</button>
+    </div>
+
     <div id="map-stage">
       <img src="map.jpg" id="map-img" alt="Карта">
+      <canvas id="drawing-canvas"></canvas>
+      <div id="labels-container"></div>
     </div>
+    
     <div class="map-controls">
       <button class="map-btn" onclick="zoomMap(1.2)">+</button>
       <button class="map-btn" onclick="zoomMap(0.8)">−</button>
@@ -209,22 +265,16 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 <div id="rating-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('rating-screen')">←</button><h2 class="screen-title" id="t-rate">Рейтинги</h2></div>
   <div style="padding:20px;overflow-y:auto;flex-grow:1;">
-    
     <div style="display:flex;gap:10px;margin-bottom:15px; overflow-x:auto;">
       <div class="sel-btn active" onclick="switchRating('xp',this)" id="t-rate-xp">По очкам</div>
       <div class="sel-btn" onclick="switchRating('count',this)" id="t-rate-msg">По сообщениям</div>
       <div class="sel-btn" onclick="openCountryRating(this)">Рейтинги стран</div>
     </div>
-
-    <!-- Блок игроков -->
     <div id="rating-list"></div>
-
-    <!-- Блок стран (скрыт по умолчанию) -->
     <div id="country-rating-block" style="display:none;">
         <div class="country-tabs" id="country-tabs-container"></div>
         <div id="country-list"></div>
     </div>
-
   </div>
 </div>
 
@@ -277,20 +327,6 @@ const shopCatalog = [
   { id:4, name:'Гросс',     price:90,  img:'gross_country.png' }
 ];
 
-// БАЗА РЕЙТИНГОВ СТРАН
-const countryData = {
-    "ВВП": ["Люменария — $38,6 трлн","Аустра — $27,5 трлн","Негеция — $26,3 трлн","Вергилия — $11,4 трлн","Ярландия — $4,8 трлн","Просперия — $3,7 трлн","Гросс — $3,2 трлн","Критания — $2,6 трлн","Роха — $1,8 трлн","Эшкирия — $1,4 трлн","Новая Кайландия — $970 млрд","Расшатай — $925 млрд","Энландия — $740 млрд","Мантия — $630 млрд","Этрория — $315 млрд","Асмаин — $280 млрд","Хисолия — $240 млрд","Урия — $190 млрд","Гайяна — $155 млрд","Пагристан — $105 млрд","Северный Сапах — $95 млрд","Южный Сапах — $80 млрд","Ферондия — $50 млрд"],
-    "ВВП на душу": ["Этрория — $175 000","Люменария — $172 900","Негеция — $164 600","Аустра — $127 100","Вергилия — $67 700","Ярландия — $58 000","Ферондия — $53 800","Гросс — $47 700","Урия — $44 200","Роха — $36 700","Критания — $30 800","Мантия — $29 600","Эшкирия — $27 300","Южный Сапах — $23 500","Просперия — $20 500","Северный Сапах — $20 200","Энландия — $20 200","Асмаин — $15 900","Новая Кайландия — $15 300","Расшатай — $8 900","Хисолия — $6 300","Гайяна — $2 900","Пагристан — $1 900"],
-    "Население": ["Люменария — 238,3 млн","Аустра — 224,1 млн","Просперия — 195,2 млн","Вергилия — 170,6 млн","Негеция — 168,9 млн","Расшатай — 110,9 млн","Критания — 91,7 млн","Ярландия — 88,1 млн","Гросс — 76,8 млн","Новая Кайландия — 68,9 млн","Пагристан — 58,9 млн","Гайяна — 57,1 млн","Эшкирия — 56,9 млн","Роха — 55,8 млн","Хисолия — 44,8 млн","Энландия — 43,9 млн","Мантия — 27,8 млн","Асмаин — 18,1 млн","Северный Сапах — 5,1 млн","Урия — 5,9 млн","Южный Сапах — 3,9 млн","Этрория — 2,8 млн","Ферондия — 920 тыс."],
-    "Армия": ["Люменария","Аустра","Негеция","Критания","Вергилия","Расшатай","Просперия","Ярландия","Роха","Эшкирия","Новая Кайландия","Гайяна","Гросс","Хисолия","Пагристан","","Энландия","Урия","Асмаин","Северный Сапах","Южный Сапах","Этрория","Ферондия"],
-    "Продолж. жизни": ["Урия — 92,7 лет","Люменария — 92,0 лет","Ярландия — 90,7 лет","Негеция — 89,8 лет","Гросс — 87,7 лет","Ферондия — 85,6 лет","Этрория — 85,1 лет","Мантия — 84,8 лет","Энландия — 83,4 лет","Аустра — 82,3 года","Асмаин — 81,2 года","Критания — 79,3 года","Вергилия — 78,7 лет","Роха — 77,6 лет","Хисолия — 75,8 лет","Новая Кайландия — 74,6 лет","Просперия — 74,2 года","Эшкирия — 72,4 года","Расшатай — 71,4 года","Северный Сапах — 70,6 лет","Южный Сапах — 70,4 года","Пагристан — 67,2 года","Гайяна — 64,7 лет"],
-    "Счастье": ["Гросс","Урия","Асмаин","Этрория","Мантия","Энландия","Люменария","Негеция","Ярландия","Роха","Ферондия","Хисолия","Просперия","Вергилия","Эшкирия","Новая Кайландия","Расшатай","Аустра","Северный Сапах","Южный Сапах","Пагристан","Гайяна","Критания"],
-    "Безопасность": ["Урия","Этрория","Гросс","Мантия","Ферондия","Хисолия","Асмаин","Энландия","Ярландия","Люменария","Негеция","Просперия","Роха","Новая Кайландия","Расшатай","Эшкирия","Вергилия","Южный Сапах","Северный Сапах","Пагристан","Гайяна","Критания","Аустра"],
-    "Образование": ["Люменария","Негеция","Гросс","Ярландия","Мантия","Этрория","Вергилия","Энландия","Ферондия","Роха","Новая Кайландия","Аустра","Асмаин","Урия","Хисолия","Просперия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
-    "Медицина": ["Люменария","Негеция","Ярландия","Вергилия","Гросс","Роха","Аустра","Мантия","Этрория","Энландия","Просперия","Урия","Асмаин","Хисолия","Ферондия","Новая Кайландия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
-    "IQ": ["Люменария","Негеция","Вергилия","Гросс","Ярландия","Критания","Аустра","Мантия","Асмаин","Урия","Этрория","Роха","Новая Кайландия","Ферондия","Эшкирия","Просперия","Энландия","Хисолия","Расшатай","Северный Сапах","Южный Сапах","Пагристан","Гайяна"]
-};
-
 window.addEventListener('load', () => {
     const savedTheme = localStorage.getItem('rp_theme');
     if(savedTheme) document.body.className = savedTheme;
@@ -311,6 +347,7 @@ window.addEventListener('load', () => {
     renderShop();
     loadRatings();
     renderCountryTabs();
+    initMapTools();
 });
 
 async function loginUser() {
@@ -336,7 +373,6 @@ async function loadUserData(id) {
         if (r.ok) {
             const data = await r.json();
             userData = data;
-            
             let bonusGiven = localStorage.getItem('rp_bonus_' + id);
             if (!bonusGiven) {
                 const res = await fetch(`${API_BASE}/api/give_bonus?id=${id}`);
@@ -452,7 +488,6 @@ function buyNft(id, name, price, img){
   userData.xp -= price;
   document.getElementById('ui-xp').innerText = userData.xp; 
   document.getElementById('profile-xp').innerText = userData.xp;
-  
   renderNearNft();
 
   document.getElementById('toast-img').src = img;
@@ -462,7 +497,6 @@ function buyNft(id, name, price, img){
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-// РЕЙТИНГИ ИГРОКОВ
 let ratingMode = 'xp';
 async function loadRatings(){
   document.getElementById('rating-list').style.display = 'block';
@@ -493,7 +527,6 @@ function switchRating(mode, tab){
   loadRatings();
 }
 
-// РЕЙТИНГИ СТРАН
 function renderCountryTabs() {
     const container = document.getElementById('country-tabs-container');
     container.innerHTML = '';
@@ -517,10 +550,8 @@ function openCountryRating(btn) {
 function showCountryCategory(category, tabBtn) {
     document.querySelectorAll('.country-tab').forEach(t=>t.classList.remove('active'));
     tabBtn.classList.add('active');
-    
     const data = countryData[category];
     const list = document.getElementById('country-list');
-    
     list.innerHTML = data.map((item, i) => {
         if(!item) return '';
         return `<div style="display:flex;justify-content:space-between;padding:10px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;">
@@ -530,15 +561,12 @@ function showCountryCategory(category, tabBtn) {
     }).join('');
 }
 
-// НАСТРОЙКИ
 function setTheme(theme){ document.body.className = theme; localStorage.setItem('rp_theme', theme); }
-
 function setLang(lang, btn) {
     document.querySelectorAll('#settings-screen .sel-btn').forEach(b => {
         if(b.innerText.includes('Рус') || b.innerText.includes('Укр') || b.innerText.includes('Каз') || b.innerText.includes('Ивр')) b.classList.remove('active');
     });
     if(btn) btn.classList.add('active');
-    // Тут можно добавить переводы текста, если нужно будет
 }
 
 function setBgEmoji(emoji, btn) {
@@ -580,21 +608,166 @@ async function restoreAccount() {
     } catch(e) { alert('Ошибка сети. Попробуйте позже.'); }
 }
 
-// КАРТА
+/* ================= КАРТА, РИСОВАНИЕ И МЕТКИ ================= */
 let mapScale = 1, mapX = 0, mapY = 0, isDragging = false, startX = 0, startY = 0;
-const stage = document.getElementById('map-stage'), wrap  = document.getElementById('map-wrap');
+let currentTool = 'pan'; // pan, draw, pin
+let currentColor = '#ef4444';
+const colors = ['#ef4444', '#3b82f6', '#10b981', '#fbbf24', '#8b5cf6', '#ffffff'];
+let colorIndex = 0;
 
-function applyMapTransform(){ stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; }
+const stage = document.getElementById('map-stage');
+const wrap  = document.getElementById('map-wrap');
+const canvas = document.getElementById('drawing-canvas');
+const ctx = canvas.getContext('2d');
+let isDrawing = false;
+
+function applyMapTransform(){ 
+    stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; 
+}
+
 function zoomMap(factor){ mapScale = Math.min(5, Math.max(0.5, mapScale * factor)); applyMapTransform(); }
 function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
 
-wrap.addEventListener('mousedown', e=>{ isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; });
-wrap.addEventListener('mousemove', e=>{ if (!isDragging) return; mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); });
-window.addEventListener('mouseup', ()=> isDragging = false);
-wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
-wrap.addEventListener('touchstart', e=>{ if (e.touches.length === 1){ isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY; } }, { passive:true });
-wrap.addEventListener('touchmove', e=>{ if (isDragging && e.touches.length === 1){ mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY; applyMapTransform(); } }, { passive:true });
-wrap.addEventListener('touchend', ()=> isDragging = false);
+// Инициализация карты при загрузке картинки
+document.getElementById('map-img').onload = function() {
+    canvas.width = this.naturalWidth;
+    canvas.height = this.naturalHeight;
+    canvas.style.width = this.naturalWidth + 'px';
+    canvas.style.height = this.naturalHeight + 'px';
+};
+
+function initMapTools() {
+    // Перетаскивание карты (только если выбран инструмент 'pan')
+    wrap.addEventListener('mousedown', e=>{ 
+        if(currentTool !== 'pan') return;
+        isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; 
+        wrap.style.cursor = 'grabbing';
+    });
+    wrap.addEventListener('mousemove', e=>{ 
+        if (!isDragging || currentTool !== 'pan') return; 
+        mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); 
+    });
+    window.addEventListener('mouseup', ()=> { isDragging = false; wrap.style.cursor = 'grab'; });
+
+    // Зум
+    wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+
+    // Рисование (Канвас)
+    canvas.addEventListener('mousedown', e => {
+        if(currentTool !== 'draw') return;
+        isDrawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    });
+
+    canvas.addEventListener('mousemove', e => {
+        if(!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+    // Установка метки
+    stage.addEventListener('click', e => {
+        if(currentTool !== 'pin') return;
+        const rect = stage.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const text = prompt("Введите текст для метки (оставьте пустым для простой точки):");
+        if (text === null) return; // Отмена
+
+        const label = document.createElement('div');
+        label.className = 'map-label';
+        label.style.left = x + 'px';
+        label.style.top = y + 'px';
+        label.style.borderColor = currentColor;
+        label.innerText = text || '•';
+        
+        // Сохранение метки
+        const labelsContainer = document.getElementById('labels-container');
+        labelsContainer.appendChild(label);
+        saveMapData();
+    });
+}
+
+function setTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    
+    if (tool === 'pan') {
+        wrap.style.cursor = 'grab';
+        canvas.classList.remove('active');
+        document.getElementById('tool-pin').classList.remove('active');
+    } else if (tool === 'draw') {
+        wrap.style.cursor = 'crosshair';
+        canvas.classList.add('active');
+        document.getElementById('tool-draw').classList.add('active');
+        document.getElementById('tool-pin').classList.remove('active');
+    } else if (tool === 'pin') {
+        wrap.style.cursor = 'crosshair';
+        canvas.classList.remove('active');
+        document.getElementById('tool-pin').classList.add('active');
+        document.getElementById('tool-draw').classList.remove('active');
+    }
+}
+
+function cycleColor() {
+    colorIndex = (colorIndex + 1) % colors.length;
+    currentColor = colors[colorIndex];
+    document.getElementById('tool-color').style.background = currentColor;
+}
+
+function undoAction() {
+    // Простая очистка канваса (в реальном проекте нужна история)
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const labels = document.getElementById('labels-container');
+    if (labels.lastChild) labels.removeChild(labels.lastChild);
+    saveMapData();
+}
+
+function clearMap() {
+    if(confirm('Очистить всю карту?')) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('labels-container').innerHTML = '';
+        saveMapData();
+    }
+}
+
+function saveMapData() {
+    // Сохраняем только метки (рисунок сложно сохранить в localStorage)
+    const labels = [];
+    document.querySelectorAll('.map-label').forEach(l => {
+        labels.push({ text: l.innerText, left: l.style.left, top: l.style.top, color: l.style.borderColor });
+    });
+    localStorage.setItem('rp_map_labels', JSON.stringify(labels));
+}
+
+// Загрузка меток при старте
+window.addEventListener('load', () => {
+    const savedLabels = JSON.parse(localStorage.getItem('rp_map_labels') || '[]');
+    const container = document.getElementById('labels-container');
+    savedLabels.forEach(l => {
+        const label = document.createElement('div');
+        label.className = 'map-label';
+        label.style.left = l.left;
+        label.style.top = l.top;
+        label.style.borderColor = l.color;
+        label.innerText = l.text;
+        container.appendChild(label);
+    });
+});
 </script>
 </body>
 </html>
