@@ -53,7 +53,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.2); }
 .nav-item:hover .nav-icon { transform: translateY(-3px); }
 
-/* ПРОФИЛЬ */
 .profile-header-bg{
     height: 220px; position: relative; overflow: hidden;
     background: var(--accent-color); display: flex; align-items: center; justify-content: center;
@@ -68,14 +67,12 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 }
 .profile-avatar-large:hover{ transform: scale(1.05); border-color: var(--gold); }
 
-/* НОВОЕ РАСПОЛОЖЕНИЕ НФТ ВОКРУГ АВАТАРКИ */
 .nft-slot { position: absolute; width: 70px; height: 70px; z-index: 5; display: flex; align-items: center; justify-content: center; }
 .nft-slot img { width: 100%; height: 100%; object-fit: contain; animation: float 3s infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,0.4)); }
-/* Координаты слотов */
-.slot-0 { top: 5%; left: 50%; transform: translateX(-50%); }      /* Сверху */
-.slot-1 { top: 50%; right: 15%; transform: translateY(-50%); }    /* Справа */
-.slot-2 { bottom: 5%; left: 50%; transform: translateX(-50%); }   /* Снизу */
-.slot-3 { top: 50%; left: 15%; transform: translateY(-50%); }     /* Слева */
+.slot-0 { top: 5%; left: 50%; transform: translateX(-50%); }      
+.slot-1 { top: 50%; right: 15%; transform: translateY(-50%); }    
+.slot-2 { bottom: 5%; left: 50%; transform: translateX(-50%); }   
+.slot-3 { top: 50%; left: 15%; transform: translateY(-50%); }     
 
 .profile-content{padding:20px;text-align:center;}
 .profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
@@ -100,7 +97,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 
 #avatar-upload { display: none; }
 
-/* КАРТА (ВОЗВРАЩАЕМ ЗУМ) */
 #map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;}
 #map-wrap:active{cursor:grabbing;}
 #map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;}
@@ -108,6 +104,11 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
 .map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s;}
 .map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
+
+/* Новые стили для рейтинга стран */
+.country-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+.country-tab { padding: 6px 12px; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; cursor: pointer; }
+.country-tab.active { background: var(--accent-color); border-color: var(--accent-color); }
 </style>
 </head>
 <body class="theme-blue">
@@ -165,25 +166,19 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 <div id="profile-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('profile-screen')">←</button><h2 class="screen-title" id="t-prof">Профиль</h2></div>
   <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
-    
     <div class="profile-header-bg" id="profile-bg">
         <div class="profile-avatar-wrap">
-            <!-- Сюда будут вставляться НФТ -->
             <div id="nft-slots-container"></div>
-            
             <div class="profile-avatar-large" id="profile-avatar" onclick="document.getElementById('avatar-upload').click()">👤</div>
         </div>
     </div>
-    
     <div class="profile-content">
       <h2 id="profile-name">Загрузка...</h2>
       <button class="action-btn" style="background:#ef4444; width:auto; padding:8px 20px; font-size:14px; margin-bottom:20px;" onclick="logout()">Выйти</button>
-      
       <div class="profile-balance">
         <h3 style="margin:0;">Баланс 🪙</h3>
         <p>🪙 <span id="profile-xp">0</span></p>
       </div>
-      
       <div class="profile-balance" style="margin-top:-10px;">
         <h3 style="margin:0;">Сообщений 💬</h3>
         <p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p>
@@ -214,12 +209,22 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 <div id="rating-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('rating-screen')">←</button><h2 class="screen-title" id="t-rate">Рейтинги</h2></div>
   <div style="padding:20px;overflow-y:auto;flex-grow:1;">
+    
     <div style="display:flex;gap:10px;margin-bottom:15px; overflow-x:auto;">
       <div class="sel-btn active" onclick="switchRating('xp',this)" id="t-rate-xp">По очкам</div>
       <div class="sel-btn" onclick="switchRating('count',this)" id="t-rate-msg">По сообщениям</div>
-      <div class="sel-btn" onclick="alert('Рейтинг стран скоро появится!')">Страны РП (Скоро)</div>
+      <div class="sel-btn" onclick="openCountryRating(this)">Рейтинги стран</div>
     </div>
+
+    <!-- Блок игроков -->
     <div id="rating-list"></div>
+
+    <!-- Блок стран (скрыт по умолчанию) -->
+    <div id="country-rating-block" style="display:none;">
+        <div class="country-tabs" id="country-tabs-container"></div>
+        <div id="country-list"></div>
+    </div>
+
   </div>
 </div>
 
@@ -235,7 +240,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
         <button class="sel-btn" onclick="setLang('il', this)">🇮🇱 Ивр</button>
       </div>
     </div>
-
     <div class="setting-row">
       <h4 id="t-col">Цвет профиля</h4>
       <div class="selector-row">
@@ -244,7 +248,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
         <div style="width:34px;height:34px;border-radius:50%;background:#ef4444;cursor:pointer;" onclick="setTheme('theme-red')"></div>
       </div>
     </div>
-
     <div class="setting-row">
       <h4 id="t-bg">Фон профиля</h4>
       <div class="selector-row">
@@ -253,7 +256,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
         <button class="sel-btn" onclick="setBgEmoji('🐺', this)">🐺 Волки</button>
       </div>
     </div>
-
     <div class="setting-row" style="margin-top:20px; border:none; background:var(--panel-bg); padding:15px; border-radius:15px;">
       <h4 style="color:var(--gold); margin:0 0 10px 0;">🆘 Восстановление аккаунта</h4>
       <p style="font-size:12px; color:#888; margin:0 0 10px 0;">Введите секретный код от администратора, если пропали очки.</p>
@@ -275,6 +277,20 @@ const shopCatalog = [
   { id:4, name:'Гросс',     price:90,  img:'gross_country.png' }
 ];
 
+// БАЗА РЕЙТИНГОВ СТРАН
+const countryData = {
+    "ВВП": ["Люменария — $38,6 трлн","Аустра — $27,5 трлн","Негеция — $26,3 трлн","Вергилия — $11,4 трлн","Ярландия — $4,8 трлн","Просперия — $3,7 трлн","Гросс — $3,2 трлн","Критания — $2,6 трлн","Роха — $1,8 трлн","Эшкирия — $1,4 трлн","Новая Кайландия — $970 млрд","Расшатай — $925 млрд","Энландия — $740 млрд","Мантия — $630 млрд","Этрория — $315 млрд","Асмаин — $280 млрд","Хисолия — $240 млрд","Урия — $190 млрд","Гайяна — $155 млрд","Пагристан — $105 млрд","Северный Сапах — $95 млрд","Южный Сапах — $80 млрд","Ферондия — $50 млрд"],
+    "ВВП на душу": ["Этрория — $175 000","Люменария — $172 900","Негеция — $164 600","Аустра — $127 100","Вергилия — $67 700","Ярландия — $58 000","Ферондия — $53 800","Гросс — $47 700","Урия — $44 200","Роха — $36 700","Критания — $30 800","Мантия — $29 600","Эшкирия — $27 300","Южный Сапах — $23 500","Просперия — $20 500","Северный Сапах — $20 200","Энландия — $20 200","Асмаин — $15 900","Новая Кайландия — $15 300","Расшатай — $8 900","Хисолия — $6 300","Гайяна — $2 900","Пагристан — $1 900"],
+    "Население": ["Люменария — 238,3 млн","Аустра — 224,1 млн","Просперия — 195,2 млн","Вергилия — 170,6 млн","Негеция — 168,9 млн","Расшатай — 110,9 млн","Критания — 91,7 млн","Ярландия — 88,1 млн","Гросс — 76,8 млн","Новая Кайландия — 68,9 млн","Пагристан — 58,9 млн","Гайяна — 57,1 млн","Эшкирия — 56,9 млн","Роха — 55,8 млн","Хисолия — 44,8 млн","Энландия — 43,9 млн","Мантия — 27,8 млн","Асмаин — 18,1 млн","Северный Сапах — 5,1 млн","Урия — 5,9 млн","Южный Сапах — 3,9 млн","Этрория — 2,8 млн","Ферондия — 920 тыс."],
+    "Армия": ["Люменария","Аустра","Негеция","Критания","Вергилия","Расшатай","Просперия","Ярландия","Роха","Эшкирия","Новая Кайландия","Гайяна","Гросс","Хисолия","Пагристан","","Энландия","Урия","Асмаин","Северный Сапах","Южный Сапах","Этрория","Ферондия"],
+    "Продолж. жизни": ["Урия — 92,7 лет","Люменария — 92,0 лет","Ярландия — 90,7 лет","Негеция — 89,8 лет","Гросс — 87,7 лет","Ферондия — 85,6 лет","Этрория — 85,1 лет","Мантия — 84,8 лет","Энландия — 83,4 лет","Аустра — 82,3 года","Асмаин — 81,2 года","Критания — 79,3 года","Вергилия — 78,7 лет","Роха — 77,6 лет","Хисолия — 75,8 лет","Новая Кайландия — 74,6 лет","Просперия — 74,2 года","Эшкирия — 72,4 года","Расшатай — 71,4 года","Северный Сапах — 70,6 лет","Южный Сапах — 70,4 года","Пагристан — 67,2 года","Гайяна — 64,7 лет"],
+    "Счастье": ["Гросс","Урия","Асмаин","Этрория","Мантия","Энландия","Люменария","Негеция","Ярландия","Роха","Ферондия","Хисолия","Просперия","Вергилия","Эшкирия","Новая Кайландия","Расшатай","Аустра","Северный Сапах","Южный Сапах","Пагристан","Гайяна","Критания"],
+    "Безопасность": ["Урия","Этрория","Гросс","Мантия","Ферондия","Хисолия","Асмаин","Энландия","Ярландия","Люменария","Негеция","Просперия","Роха","Новая Кайландия","Расшатай","Эшкирия","Вергилия","Южный Сапах","Северный Сапах","Пагристан","Гайяна","Критания","Аустра"],
+    "Образование": ["Люменария","Негеция","Гросс","Ярландия","Мантия","Этрория","Вергилия","Энландия","Ферондия","Роха","Новая Кайландия","Аустра","Асмаин","Урия","Хисолия","Просперия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
+    "Медицина": ["Люменария","Негеция","Ярландия","Вергилия","Гросс","Роха","Аустра","Мантия","Этрория","Энландия","Просперия","Урия","Асмаин","Хисолия","Ферондия","Новая Кайландия","Эшкирия","Расшатай","Критания","Северный Сапах","Южный Сапах","Пагристан","Гайяна"],
+    "IQ": ["Люменария","Негеция","Вергилия","Гросс","Ярландия","Критания","Аустра","Мантия","Асмаин","Урия","Этрория","Роха","Новая Кайландия","Ферондия","Эшкирия","Просперия","Энландия","Хисолия","Расшатай","Северный Сапах","Южный Сапах","Пагристан","Гайяна"]
+};
+
 window.addEventListener('load', () => {
     const savedTheme = localStorage.getItem('rp_theme');
     if(savedTheme) document.body.className = savedTheme;
@@ -294,6 +310,7 @@ window.addEventListener('load', () => {
     }
     renderShop();
     loadRatings();
+    renderCountryTabs();
 });
 
 async function loginUser() {
@@ -357,17 +374,13 @@ function renderUser(data){
         document.getElementById('profile-avatar').style.backgroundImage = 'none';
         document.getElementById('ui-avatar').style.backgroundImage = 'none';
     }
-
     renderNearNft();
 }
 
-// НОВАЯ ЛОГИКА НФТ ВОКРУГ АВАТАРКИ
 function renderNearNft() {
     let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
     const container = document.getElementById('nft-slots-container');
     container.innerHTML = '';
-    
-    // Ограничиваем до 4-х штук для красоты, чтобы не летели за экран
     const displayIds = ownedIds.slice(0, 4);
 
     displayIds.forEach((id, index) => {
@@ -449,8 +462,12 @@ function buyNft(id, name, price, img){
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
+// РЕЙТИНГИ ИГРОКОВ
 let ratingMode = 'xp';
 async function loadRatings(){
+  document.getElementById('rating-list').style.display = 'block';
+  document.getElementById('country-rating-block').style.display = 'none';
+
   const list = document.getElementById('rating-list');
   list.innerHTML = '<p style="color:#666;">Загрузка...</p>';
   try {
@@ -470,11 +487,59 @@ async function loadRatings(){
 }
 
 function switchRating(mode, tab){
-  ratingMode = mode; document.querySelectorAll('.sel-btn').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); loadRatings();
+  ratingMode = mode; 
+  document.querySelectorAll('#rating-screen .sel-btn').forEach(t=>t.classList.remove('active')); 
+  tab.classList.add('active'); 
+  loadRatings();
 }
 
+// РЕЙТИНГИ СТРАН
+function renderCountryTabs() {
+    const container = document.getElementById('country-tabs-container');
+    container.innerHTML = '';
+    Object.keys(countryData).forEach((category, index) => {
+        const btn = document.createElement('div');
+        btn.className = 'country-tab' + (index === 0 ? ' active' : '');
+        btn.innerText = category;
+        btn.onclick = () => showCountryCategory(category, btn);
+        container.appendChild(btn);
+    });
+}
+
+function openCountryRating(btn) {
+    document.querySelectorAll('#rating-screen .sel-btn').forEach(t=>t.classList.remove('active')); 
+    btn.classList.add('active');
+    document.getElementById('rating-list').style.display = 'none';
+    document.getElementById('country-rating-block').style.display = 'block';
+    showCountryCategory(Object.keys(countryData)[0], document.querySelector('.country-tab'));
+}
+
+function showCountryCategory(category, tabBtn) {
+    document.querySelectorAll('.country-tab').forEach(t=>t.classList.remove('active'));
+    tabBtn.classList.add('active');
+    
+    const data = countryData[category];
+    const list = document.getElementById('country-list');
+    
+    list.innerHTML = data.map((item, i) => {
+        if(!item) return '';
+        return `<div style="display:flex;justify-content:space-between;padding:10px;background:var(--panel-bg);border-radius:10px;margin-bottom:8px;">
+            <div style="font-weight:800;color:var(--gold);">#${i+1}</div>
+            <div style="flex:1;margin-left:10px;font-weight:600;">${item}</div>
+        </div>`;
+    }).join('');
+}
+
+// НАСТРОЙКИ
 function setTheme(theme){ document.body.className = theme; localStorage.setItem('rp_theme', theme); }
-function setLang(lang, btn) { /* Заглушка */ }
+
+function setLang(lang, btn) {
+    document.querySelectorAll('#settings-screen .sel-btn').forEach(b => {
+        if(b.innerText.includes('Рус') || b.innerText.includes('Укр') || b.innerText.includes('Каз') || b.innerText.includes('Ивр')) b.classList.remove('active');
+    });
+    if(btn) btn.classList.add('active');
+    // Тут можно добавить переводы текста, если нужно будет
+}
 
 function setBgEmoji(emoji, btn) {
     localStorage.setItem('rp_bg', emoji);
@@ -515,7 +580,7 @@ async function restoreAccount() {
     } catch(e) { alert('Ошибка сети. Попробуйте позже.'); }
 }
 
-// ЗУМ КАРТЫ (восстановлен)
+// КАРТА
 let mapScale = 1, mapX = 0, mapY = 0, isDragging = false, startX = 0, startY = 0;
 const stage = document.getElementById('map-stage'), wrap  = document.getElementById('map-wrap');
 
@@ -527,7 +592,6 @@ wrap.addEventListener('mousedown', e=>{ isDragging = true; startX = e.clientX - 
 wrap.addEventListener('mousemove', e=>{ if (!isDragging) return; mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); });
 window.addEventListener('mouseup', ()=> isDragging = false);
 wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
-
 wrap.addEventListener('touchstart', e=>{ if (e.touches.length === 1){ isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY; } }, { passive:true });
 wrap.addEventListener('touchmove', e=>{ if (isDragging && e.touches.length === 1){ mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY; applyMapTransform(); } }, { passive:true });
 wrap.addEventListener('touchend', ()=> isDragging = false);
