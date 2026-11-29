@@ -46,7 +46,6 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .card-purple{background:linear-gradient(135deg,#6d28d9,#a78bfa);} .card-blue{background:linear-gradient(135deg,#1d4ed8,#60a5fa);}
 .card-red{background:linear-gradient(135deg,#be123c,#f43f5e);} .card-gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#000;}
 
-/* СТИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ */
 .bottom-nav{position:absolute;bottom:15px;left:15px;right:15px;background:rgba(30,35,45,.95);backdrop-filter:blur(10px);border-radius:25px;display:flex;justify-content:space-around;padding:10px;border:1px solid var(--border-color);z-index:50;}
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#555;font-size:11px;font-weight:600;cursor:pointer;padding:5px 15px; transition:.3s; border-radius:15px;}
 .nav-item .nav-icon { font-size:22px; transition: transform 0.3s, filter 0.3s; filter: grayscale(100%) opacity(0.5); }
@@ -54,27 +53,30 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .nav-item.active .nav-icon { filter: grayscale(0%) opacity(1); transform: scale(1.2); }
 .nav-item:hover .nav-icon { transform: translateY(-3px); }
 
-/* ПРОФИЛЬ (ПЕРЕДЕЛАН) */
+/* ПРОФИЛЬ */
 .profile-header-bg{
-    height: 200px; position: relative; overflow: hidden;
+    height: 220px; position: relative; overflow: hidden;
     background: var(--accent-color); display: flex; align-items: center; justify-content: center;
 }
-/* Эмодзи разбросаны хаотично */
 .bg-emoji { position: absolute; font-size: 30px; opacity: 0.15; pointer-events: none; }
 .profile-avatar-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .profile-avatar-large{
-    width:100px; height:100px; border-radius:50%; background:var(--panel-bg);
+    width:110px; height:110px; border-radius:50%; background:var(--panel-bg);
     border:4px solid var(--bg-color); display:flex; align-items:center; justify-content:center;
-    font-size:50px; cursor:pointer; transition:.3s; background-size: cover; background-position: center;
+    font-size:55px; cursor:pointer; transition:.3s; background-size: cover; background-position: center;
     box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 10;
 }
 .profile-avatar-large:hover{ transform: scale(1.05); border-color: var(--gold); }
-/* Купленная НФТ рядом с аватаркой */
-.nft-near-avatar {
-    position: absolute; right: 20%; top: 50%; transform: translateY(-50%);
-    width: 70px; height: 70px; object-fit: contain; animation: float 3s infinite;
-    z-index: 5; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
-}
+
+/* НОВОЕ РАСПОЛОЖЕНИЕ НФТ ВОКРУГ АВАТАРКИ */
+.nft-slot { position: absolute; width: 70px; height: 70px; z-index: 5; display: flex; align-items: center; justify-content: center; }
+.nft-slot img { width: 100%; height: 100%; object-fit: contain; animation: float 3s infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,0.4)); }
+/* Координаты слотов */
+.slot-0 { top: 5%; left: 50%; transform: translateX(-50%); }      /* Сверху */
+.slot-1 { top: 50%; right: 15%; transform: translateY(-50%); }    /* Справа */
+.slot-2 { bottom: 5%; left: 50%; transform: translateX(-50%); }   /* Снизу */
+.slot-3 { top: 50%; left: 15%; transform: translateY(-50%); }     /* Слева */
+
 .profile-content{padding:20px;text-align:center;}
 .profile-balance{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:15px;padding:15px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;}
 .profile-balance p{margin:0;font-size:24px;font-weight:800;color:var(--gold);}
@@ -97,6 +99,15 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
 .sel-btn:active{ transform: scale(0.95); }
 
 #avatar-upload { display: none; }
+
+/* КАРТА (ВОЗВРАЩАЕМ ЗУМ) */
+#map-wrap{flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;}
+#map-wrap:active{cursor:grabbing;}
+#map-stage{position:relative;transform-origin:0 0;transition:transform .1s linear;}
+#map-stage img{display:block;max-width:none;user-select:none;pointer-events:none;}
+.map-controls{position:absolute;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:20;}
+.map-btn{width:50px;height:50px;border-radius:50%;border:none;background:rgba(22,27,34,.9);color:#fff;font-size:22px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);border:1px solid var(--border-color);transition:.2s;}
+.map-btn:hover{background:var(--accent-color);transform:scale(1.1);}
 </style>
 </head>
 <body class="theme-blue">
@@ -155,12 +166,11 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('profile-screen')">←</button><h2 class="screen-title" id="t-prof">Профиль</h2></div>
   <div style="flex-grow:1;overflow-y:auto;padding-bottom:100px;">
     
-    <!-- Блок с фоном и аватаркой -->
     <div class="profile-header-bg" id="profile-bg">
-        <!-- Сюда будут рандомно добавляться эмодзи -->
         <div class="profile-avatar-wrap">
-            <!-- Купленная НФТ будет появляться тут -->
-            <img id="near-nft" class="nft-near-avatar" src="" style="display:none;">
+            <!-- Сюда будут вставляться НФТ -->
+            <div id="nft-slots-container"></div>
+            
             <div class="profile-avatar-large" id="profile-avatar" onclick="document.getElementById('avatar-upload').click()">👤</div>
         </div>
     </div>
@@ -168,16 +178,31 @@ body,html{ margin:0;padding:0;overflow:hidden; font-family:'Montserrat',sans-ser
     <div class="profile-content">
       <h2 id="profile-name">Загрузка...</h2>
       <button class="action-btn" style="background:#ef4444; width:auto; padding:8px 20px; font-size:14px; margin-bottom:20px;" onclick="logout()">Выйти</button>
-      <div class="profile-balance"><h3 style="margin:0;">Баланс</h3><p>🪙 <span id="profile-xp">0</span></p></div>
-      <div class="profile-balance" style="margin-top:-10px;"><h3 style="margin:0;">Сообщений</h3><p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p></div>
+      
+      <div class="profile-balance">
+        <h3 style="margin:0;">Баланс 🪙</h3>
+        <p>🪙 <span id="profile-xp">0</span></p>
+      </div>
+      
+      <div class="profile-balance" style="margin-top:-10px;">
+        <h3 style="margin:0;">Сообщений 💬</h3>
+        <p style="color:var(--accent-color);">💬 <span id="profile-count">0</span></p>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="map-screen" class="screen">
   <div class="screen-header"><button class="back-btn" onclick="closeScreen('map-screen')">←</button><h2 class="screen-title" id="t-map">Карта Мира</h2></div>
-  <div style="flex-grow:1;overflow:hidden;position:relative;background:#0a0e14;display:flex;align-items:center;justify-content:center;">
-    <img src="map.jpg" style="max-width:100%; max-height:100%;">
+  <div id="map-wrap">
+    <div id="map-stage">
+      <img src="map.jpg" id="map-img" alt="Карта">
+    </div>
+    <div class="map-controls">
+      <button class="map-btn" onclick="zoomMap(1.2)">+</button>
+      <button class="map-btn" onclick="zoomMap(0.8)">−</button>
+      <button class="map-btn" onclick="resetMap()" style="font-size:14px;">⟲</button>
+    </div>
   </div>
 </div>
 
@@ -317,7 +342,6 @@ function renderUser(data){
     document.getElementById('profile-xp').innerText = data.xp;
     document.getElementById('profile-count').innerText = data.count;
     
-    // Загрузка аватарки
     const savedAvatar = localStorage.getItem('rp_avatar_' + data.username);
     if (savedAvatar) {
         document.getElementById('profile-avatar').style.backgroundImage = `url(${savedAvatar})`;
@@ -334,25 +358,27 @@ function renderUser(data){
         document.getElementById('ui-avatar').style.backgroundImage = 'none';
     }
 
-    renderNearNft(); // Показываем НФТ возле аватарки
+    renderNearNft();
 }
 
-// Показ НФТ рядом с аватаркой
+// НОВАЯ ЛОГИКА НФТ ВОКРУГ АВАТАРКИ
 function renderNearNft() {
     let ownedIds = JSON.parse(localStorage.getItem('rp_nft_' + userData.username) || '[]');
-    const nearNftImg = document.getElementById('near-nft');
+    const container = document.getElementById('nft-slots-container');
+    container.innerHTML = '';
     
-    if (ownedIds.length > 0) {
-        // Берем последнюю купленную
-        const lastId = ownedIds[ownedIds.length - 1];
-        const item = shopCatalog.find(c => c.id === lastId);
+    // Ограничиваем до 4-х штук для красоты, чтобы не летели за экран
+    const displayIds = ownedIds.slice(0, 4);
+
+    displayIds.forEach((id, index) => {
+        const item = shopCatalog.find(c => c.id === id);
         if (item) {
-            nearNftImg.src = item.img;
-            nearNftImg.style.display = 'block';
+            const slot = document.createElement('div');
+            slot.className = `nft-slot slot-${index}`;
+            slot.innerHTML = `<img src="${item.img}">`;
+            container.appendChild(slot);
         }
-    } else {
-        nearNftImg.style.display = 'none';
-    }
+    });
 }
 
 function uploadAvatar(event) {
@@ -373,8 +399,8 @@ function uploadAvatar(event) {
 function openScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  
   if(id === 'profile-screen') document.querySelectorAll('.nav-item')[1].classList.add('active');
   else if(id === 'settings-screen') {
       document.querySelectorAll('.nav-item')[2].classList.add('active');
@@ -414,7 +440,7 @@ function buyNft(id, name, price, img){
   document.getElementById('ui-xp').innerText = userData.xp; 
   document.getElementById('profile-xp').innerText = userData.xp;
   
-  renderNearNft(); // Обновляем картинку возле аватарки
+  renderNearNft();
 
   document.getElementById('toast-img').src = img;
   document.getElementById('toast-name').innerText = name;
@@ -448,10 +474,7 @@ function switchRating(mode, tab){
 }
 
 function setTheme(theme){ document.body.className = theme; localStorage.setItem('rp_theme', theme); }
-
-function setLang(lang, btn) {
-    // Заглушка, если языки не нужны, но кнопки работают
-}
+function setLang(lang, btn) { /* Заглушка */ }
 
 function setBgEmoji(emoji, btn) {
     localStorage.setItem('rp_bg', emoji);
@@ -462,19 +485,15 @@ function setBgEmoji(emoji, btn) {
     if(btn) btn.classList.add('active');
 }
 
-// ХАОТИЧНЫЙ ФОН (вразброс)
 function fillProfileBg(emoji) {
     const bg = document.getElementById('profile-bg'); 
-    // Удаляем старые эмодзи, оставляя только контейнер для аватарки
     const wrap = bg.querySelector('.profile-avatar-wrap');
     bg.innerHTML = '';
     bg.appendChild(wrap);
-
     for (let i=0; i<40; i++){
         const s = document.createElement('span'); 
         s.innerText = emoji; 
         s.className = 'bg-emoji';
-        // Рандомные позиции
         s.style.left = Math.random() * 90 + '%';
         s.style.top = Math.random() * 90 + '%';
         s.style.transform = `rotate(${Math.random() * 360}deg)`;
@@ -495,6 +514,23 @@ async function restoreAccount() {
         } else { alert('❌ Неверный код или ошибка.'); }
     } catch(e) { alert('Ошибка сети. Попробуйте позже.'); }
 }
+
+// ЗУМ КАРТЫ (восстановлен)
+let mapScale = 1, mapX = 0, mapY = 0, isDragging = false, startX = 0, startY = 0;
+const stage = document.getElementById('map-stage'), wrap  = document.getElementById('map-wrap');
+
+function applyMapTransform(){ stage.style.transform = `translate(${mapX}px, ${mapY}px) scale(${mapScale})`; }
+function zoomMap(factor){ mapScale = Math.min(5, Math.max(0.5, mapScale * factor)); applyMapTransform(); }
+function resetMap(){ mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
+
+wrap.addEventListener('mousedown', e=>{ isDragging = true; startX = e.clientX - mapX; startY = e.clientY - mapY; });
+wrap.addEventListener('mousemove', e=>{ if (!isDragging) return; mapX = e.clientX - startX; mapY = e.clientY - startY; applyMapTransform(); });
+window.addEventListener('mouseup', ()=> isDragging = false);
+wrap.addEventListener('wheel', e=>{ e.preventDefault(); zoomMap(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+
+wrap.addEventListener('touchstart', e=>{ if (e.touches.length === 1){ isDragging = true; startX = e.touches[0].clientX - mapX; startY = e.touches[0].clientY - mapY; } }, { passive:true });
+wrap.addEventListener('touchmove', e=>{ if (isDragging && e.touches.length === 1){ mapX = e.touches[0].clientX - startX; mapY = e.touches[0].clientY - startY; applyMapTransform(); } }, { passive:true });
+wrap.addEventListener('touchend', ()=> isDragging = false);
 </script>
 </body>
 </html>
